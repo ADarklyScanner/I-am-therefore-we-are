@@ -703,4 +703,16 @@
     <string name="dashboard_trackers_ddg_hint">Возможно, защита от отслеживания в приложениях DuckDuckGo блокирует трекеры, до которых должны доходить приманки I am therefore we are. Если она включена, исключите из неё I am therefore we are.</string>
     <string name="dashboard_trackers_ddg_hint_dismiss">Скрыть</string>
     <string name="dashboard_trackers_blocked_faq">Нажмите, чтобы открыть инструкции в FAQ.</string>
+    <string name="clean_link_label">Очистить ссылку</string>
+    <string name="clean_link_share_title">Поделиться очищенной ссылкой</string>
+    <string name="clean_link_nothing">Нечего очищать</string>
+    <plurals name="clean_link_done">
+        <item quantity="one">Очищена %d ссылка</item>
+        <item quantity="few">Очищено %d ссылки</item>
+        <item quantity="many">Очищено %d ссылок</item>
+        <item quantity="other">Очищено %d ссылки</item>
+    </plurals>
+    <string name="clean_link_copied">Ссылка скопирована</string>
+    <string name="clean_link_download_failed">Не удалось загрузить список. Проверьте подключение и попробуйте снова.</string>
+    <string name="clean_link_downloaded">Список ClearURLs загружен</string>
 </resources>

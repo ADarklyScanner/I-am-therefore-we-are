@@ -25,6 +25,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -57,6 +58,11 @@ import com.fauxx.we.letters.LetterStatus
 import com.fauxx.we.letters.MemberDetails
 import com.fauxx.we.letters.OptOutLetters
 import com.fauxx.we.letters.PrivacyLaw
+import com.fauxx.we.links.LinkCleaner
+import com.fauxx.we.setup.SetupSection
+import com.fauxx.R
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import java.text.DateFormat
 import java.util.Date
 
@@ -77,6 +83,9 @@ fun WeScreen(
     val member by viewModel.member.collectAsState()
     val now by viewModel.now.collectAsState()
     val memberLaw by viewModel.memberLaw.collectAsState()
+    val linkListAt by viewModel.linkListDownloadedAt.collectAsState()
+    val linkListBusy by viewModel.linkListBusy.collectAsState()
+    var openSections by rememberSaveable { mutableStateOf(setOf<SetupSection>()) }
 
     LazyColumn(
         modifier = Modifier
@@ -98,9 +107,33 @@ fun WeScreen(
             )
         }
 
+        item { SectionTitle("Clean a link") }
+        item {
+            LinkCleanerCard(
+                downloadedAt = linkListAt,
+                busy = linkListBusy,
+                clean = viewModel::cleanLinks,
+                onDownload = viewModel::downloadLinkList,
+                onRemove = viewModel::removeLinkList,
+            )
+        }
+
         item { SectionTitle("Setup") }
-        items(setup, key = { it.item.id }) { row ->
+        items(setup.filter { it.item.section == SetupSection.PHONE }, key = { it.item.id }) { row ->
             SetupCard(row = row, onTick = { viewModel.setTicked(row.item.id, it) })
+        }
+        for (section in listOf(SetupSection.AI_TRAINING, SetupSection.SMART_TV)) {
+            val rows = setup.filter { it.item.section == section }
+            item(key = "section-${section.name}") {
+                SetupSectionHeader(section, rows, expanded = section in openSections) {
+                    openSections = if (section in openSections) openSections - section else openSections + section
+                }
+            }
+            if (section in openSections) {
+                items(rows, key = { it.item.id }) { row ->
+                    SetupCard(row = row, onTick = { viewModel.setTicked(row.item.id, it) })
+                }
+            }
         }
 
         item { SectionTitle("Scoreboard") }
@@ -176,10 +209,17 @@ private fun GroupCard(
                 if (phrase.isNotBlank()) {
                     Text("Code: ${GroupThemes.groupCode(phrase)}", style = MaterialTheme.typography.bodySmall)
                 }
-                Button(onClick = { onJoin(phrase) }, enabled = phrase.isNotBlank()) { Text("Join") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { onJoin(phrase) }, enabled = phrase.isNotBlank()) { Text("Join") }
+                    OutlinedButton(onClick = { onJoin(GroupThemes.PUBLIC_PHRASE) }) { Text("Join the public calendar") }
+                }
+                Text("The public calendar is one shared plan for everyone using the app, so groups add up instead of pulling apart.",
+                    style = MaterialTheme.typography.bodySmall)
             } else {
-                Text("Group code ${GroupThemes.groupCode(state.phrase!!)}", fontWeight = FontWeight.SemiBold)
-                Text("This week's themes: " + plan.groupThemes.joinToString { it.label() })
+                val isPublic = GroupThemes.normalizePhrase(state.phrase!!) == GroupThemes.PUBLIC_PHRASE
+                Text(if (isPublic) "Public calendar" else "Group code ${GroupThemes.groupCode(state.phrase)}",
+                    fontWeight = FontWeight.SemiBold)
+                Text("This week's themes: " + plan.groupThemes.joinToString { it.label() + if (it in GroupThemes.RARE) " (rare)" else "" })
                 Text("This phone: " + plan.slice.joinToString { it.label() } +
                     ", ${(plan.share * 100).toInt()}% of its noise")
                 if (state.active) {
@@ -214,6 +254,94 @@ private fun SetupCard(row: SetupRow, onTick: (Boolean) -> Unit) {
                 val link = row.item.link
                 if (link != null) {
                     TextButton(onClick = { context.open(link) }) { Text(row.item.linkLabel ?: "Open") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SetupSectionHeader(section: SetupSection, rows: List<SetupRow>, expanded: Boolean, onToggle: () -> Unit) {
+    Card(Modifier.fillMaxWidth().clickable(onClick = onToggle)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(section.title, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text("${rows.count { it.done }} of ${rows.size}", style = MaterialTheme.typography.labelMedium)
+            }
+            if (expanded) section.blurb?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+            Text(if (expanded) "Hide" else "Show", style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Link cleaner
+
+@Composable
+private fun LinkCleanerCard(
+    downloadedAt: Long?,
+    busy: Boolean,
+    clean: suspend (String) -> LinkCleaner.Result,
+    onDownload: ((Boolean) -> Unit) -> Unit,
+    onRemove: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var input by rememberSaveable { mutableStateOf("") }
+    var output by rememberSaveable { mutableStateOf<String?>(null) }
+    var count by rememberSaveable { mutableStateOf(0) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Removes tracking tags from links before you share them. Also in your share sheet and text menu as \"Clean link\".",
+                style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(
+                value = input,
+                onValueChange = { input = it; output = null },
+                label = { Text("Paste a link or text") },
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 4,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(enabled = input.isNotBlank(), onClick = {
+                    scope.launch {
+                        val r = clean(input)
+                        output = r.text
+                        count = r.cleaned
+                    }
+                }) { Text("Clean") }
+                val out = output
+                if (out != null && count > 0) {
+                    OutlinedButton(onClick = {
+                        copy(context, "link", out)
+                        Toast.makeText(context, context.getString(R.string.clean_link_copied), Toast.LENGTH_SHORT).show()
+                    }) { Text("Copy") }
+                }
+            }
+            output?.let { out ->
+                if (count == 0) Text(context.getString(R.string.clean_link_nothing), style = MaterialTheme.typography.bodySmall)
+                else Text(out, style = MaterialTheme.typography.bodySmall)
+            }
+            HorizontalDivider()
+            if (downloadedAt == null) {
+                Text("Uses the app's own rules for the biggest sites. The full ClearURLs list covers far more.",
+                    style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(enabled = !busy, onClick = {
+                    onDownload { ok ->
+                        val msg = if (ok) R.string.clean_link_downloaded else R.string.clean_link_download_failed
+                        Toast.makeText(context, context.getString(msg), Toast.LENGTH_LONG).show()
+                    }
+                }) { Text(if (busy) "Downloading..." else "Get the ClearURLs list") }
+            } else {
+                Text("Using the ClearURLs list from ${fmtDate(downloadedAt)} and the app's own rules.",
+                    style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(enabled = !busy, onClick = {
+                        onDownload { ok ->
+                            val msg = if (ok) R.string.clean_link_downloaded else R.string.clean_link_download_failed
+                            Toast.makeText(context, context.getString(msg), Toast.LENGTH_LONG).show()
+                        }
+                    }) { Text(if (busy) "Downloading..." else "Update") }
+                    TextButton(onClick = onRemove) { Text("Remove") }
                 }
             }
         }

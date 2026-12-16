@@ -677,4 +677,14 @@
     <string name="dashboard_trackers_ddg_hint">DuckDuckGo App Tracking Protection may be blocking the trackers I am therefore we are\'s decoys need to reach. If it\'s on, exclude I am therefore we are from it.</string>
     <string name="dashboard_trackers_ddg_hint_dismiss">Dismiss</string>
     <string name="dashboard_trackers_blocked_faq">Tap for the steps in the FAQ.</string>
+    <string name="clean_link_label">Clean link</string>
+    <string name="clean_link_share_title">Share cleaned link</string>
+    <string name="clean_link_nothing">Nothing to clean</string>
+    <plurals name="clean_link_done">
+        <item quantity="one">Cleaned %d link</item>
+        <item quantity="other">Cleaned %d links</item>
+    </plurals>
+    <string name="clean_link_copied">Link copied</string>
+    <string name="clean_link_download_failed">Couldn\'t download the list. Check your connection and try again.</string>
+    <string name="clean_link_downloaded">ClearURLs list downloaded</string>
 </resources>

@@ -682,4 +682,14 @@
     <string name="dashboard_trackers_ddg_hint">Puede que la Protección de rastreo de apps de DuckDuckGo esté bloqueando los rastreadores a los que deben llegar los señuelos de I am therefore we are. Si está activada, excluye a I am therefore we are de ella.</string>
     <string name="dashboard_trackers_ddg_hint_dismiss">Descartar</string>
     <string name="dashboard_trackers_blocked_faq">Toca para ver los pasos en las preguntas frecuentes.</string>
+    <string name="clean_link_label">Limpiar enlace</string>
+    <string name="clean_link_share_title">Compartir enlace limpio</string>
+    <string name="clean_link_nothing">No hay nada que limpiar</string>
+    <plurals name="clean_link_done">
+        <item quantity="one">%d enlace limpiado</item>
+        <item quantity="other">%d enlaces limpiados</item>
+    </plurals>
+    <string name="clean_link_copied">Enlace copiado</string>
+    <string name="clean_link_download_failed">No se pudo descargar la lista. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="clean_link_downloaded">Lista de ClearURLs descargada</string>
 </resources>

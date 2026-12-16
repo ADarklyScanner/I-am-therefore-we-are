@@ -682,4 +682,14 @@
     <string name="dashboard_trackers_ddg_hint">La Protection contre le pistage des applis de DuckDuckGo bloque peut-être les traqueurs que les leurres de I am therefore we are doivent atteindre. Si elle est activée, excluez-en I am therefore we are.</string>
     <string name="dashboard_trackers_ddg_hint_dismiss">Ignorer</string>
     <string name="dashboard_trackers_blocked_faq">Touchez pour voir les étapes dans la FAQ.</string>
+    <string name="clean_link_label">Nettoyer le lien</string>
+    <string name="clean_link_share_title">Partager le lien nettoyé</string>
+    <string name="clean_link_nothing">Rien à nettoyer</string>
+    <plurals name="clean_link_done">
+        <item quantity="one">%d lien nettoyé</item>
+        <item quantity="other">%d liens nettoyés</item>
+    </plurals>
+    <string name="clean_link_copied">Lien copié</string>
+    <string name="clean_link_download_failed">Impossible de télécharger la liste. Vérifiez votre connexion et réessayez.</string>
+    <string name="clean_link_downloaded">Liste ClearURLs téléchargée</string>
 </resources>

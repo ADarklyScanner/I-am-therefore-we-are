@@ -10,14 +10,22 @@ Kotlin package (`com.fauxx`) is unchanged so upstream fixes merge cleanly.
 - Release, labeling and link-check workflows removed; `ci.yml` builds a debug APK.
 
 ## Added (package `com.fauxx.we`)
-- **We tab** with four parts:
+- **We tab** with these parts:
   - **Group mode.** Members who type the same group phrase push the same weekly themes,
     worked out on each phone from the phrase alone (no server, nothing sent). Each phone takes
     its own 2 or 3 of the week's 4 themes, its own 15 to 30% share of its noise, and its own start
     time up to 72 hours into the week. Sensitive categories (health, legal, money, politics,
     dating, parenting and similar) are never group themes. The mix is applied last in
     `TargetingEngine`.
-  - **Setup checklist,** including Global Privacy Control, with installed apps ticked automatically.
+  - **Rare themes and a public calendar.** Two of each week's four themes come from a short
+    list of rare ones, and every phone's slice includes both. "Join the public calendar" joins a
+    fixed public phrase, so everyone using it pushes the same themes.
+  - **Link cleaner** (`we/links`): rules in the ClearURLs format, the app's own in
+    `assets/link_rules.json`, plus the full ClearURLs list if the member downloads it (checked
+    against its published SHA-256). `CleanLinkActivity` adds "Clean link" to the share sheet and
+    the text-selection menu.
+  - **Setup checklist,** including Global Privacy Control, with installed apps ticked automatically, plus an AI
+    training checkup and smart TV (ACR) steps.
   - **Scoreboard** comparing each platform's first and latest imported ad profile.
   - **Opt-out letters** by where the member lives (20 US states, EU/EEA, UK, Canada, Quebec,
     Brazil, or a plain request elsewhere), with each law's deadline and a drafted complaint to its

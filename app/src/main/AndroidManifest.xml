@@ -89,6 +89,26 @@
             </intent-filter>
         </activity>
 
+        <!-- "Clean link" in the share sheet and the text-selection menu. No screen of its own. -->
+        <activity
+            android:name="com.fauxx.we.links.CleanLinkActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/clean_link_label"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
         <!-- Foreground Service. The foregroundServiceType attribute (specialUse +
              PROPERTY_SPECIAL_USE_FGS_SUBTYPE) is set in src/full/AndroidManifest.xml. -->
         <service

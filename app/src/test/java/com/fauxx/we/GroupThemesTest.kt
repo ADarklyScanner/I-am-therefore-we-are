@@ -30,6 +30,19 @@ class GroupThemesTest {
     }
 
     @Test
+    fun `every week has two rare themes and every phone pushes them`() {
+        for (w in 0 until 10) {
+            val themes = GroupThemes.weekThemes("blue fox river", week + w)
+            val rare = themes.filter { it in GroupThemes.RARE }
+            assertEquals(GroupThemes.RARE_PER_WEEK, rare.size)
+            val plan = GroupThemes.phonePlan("blue fox river", "seed-$w", week + w)
+            assertTrue(plan.slice.containsAll(rare))
+        }
+        assertTrue(GroupThemes.ALLOWED.containsAll(GroupThemes.RARE))
+        assertTrue(GroupThemes.normalizePhrase(GroupThemes.PUBLIC_PHRASE).length >= GroupThemes.MIN_PHRASE_LENGTH)
+    }
+
+    @Test
     fun `sensitive categories are never group themes`() {
         listOf(CategoryPool.MEDICAL, CategoryPool.LEGAL, CategoryPool.POLITICS, CategoryPool.FINANCE,
             CategoryPool.RELATIONSHIPS_DATING, CategoryPool.PARENTING).forEach {

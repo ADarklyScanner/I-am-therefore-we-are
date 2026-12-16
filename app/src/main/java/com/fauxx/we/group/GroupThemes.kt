@@ -32,7 +32,26 @@ object GroupThemes {
         CategoryPool.FOOD, CategoryPool.AGRICULTURE, CategoryPool.SCIENCE, CategoryPool.ACADEMIC,
     )
 
+    /**
+     * Themes few people push, so a small group's signal stands out instead of drowning in what
+     * everyone already searches for. Research on collective data action found that a group under
+     * 0.5% of the data can plant a rare signal (Hardt et al. 2023, arXiv 2302.04262), and that rival
+     * campaigns running at once cut each other's effect (Karan et al. 2025, arXiv 2505.00195).
+     * Each week has [RARE_PER_WEEK] of these, and every phone's slice carries them.
+     */
+    val RARE: List<CategoryPool> = listOf(
+        CategoryPool.AGRICULTURE, CategoryPool.CRAFTS, CategoryPool.HISTORY,
+        CategoryPool.ACADEMIC, CategoryPool.SCIENCE, CategoryPool.OUTDOOR_RECREATION,
+    )
+
+    /**
+     * Everyone who joins with this phrase shares one calendar, so groups add up instead of
+     * pulling in different directions.
+     */
+    const val PUBLIC_PHRASE = "i am therefore we are public calendar"
+
     const val THEMES_PER_WEEK = 4
+    const val RARE_PER_WEEK = 2
     const val MIN_SHARE = 0.15f
     const val MAX_SHARE = 0.30f
     const val MAX_START_OFFSET_HOURS = 72
@@ -58,9 +77,11 @@ object GroupThemes {
     /** The group's themes for [week]: the same on every phone with the same phrase. */
     fun weekThemes(phrase: String, week: Long): List<CategoryPool> {
         val p = normalizePhrase(phrase)
-        return ALLOWED
+        val rare = RARE.sortedBy { sha256Hex("$p|$week|${it.name}") }.take(RARE_PER_WEEK)
+        val common = (ALLOWED - RARE.toSet())
             .sortedBy { sha256Hex("$p|$week|${it.name}") }
-            .take(THEMES_PER_WEEK)
+            .take(THEMES_PER_WEEK - RARE_PER_WEEK)
+        return rare + common
     }
 
     /** What this phone does for the group in [week]. */
@@ -68,7 +89,10 @@ object GroupThemes {
         val themes = weekThemes(phrase, week)
         val bytes = sha256("$installSeed|${normalizePhrase(phrase)}|$week")
         val sliceSize = 2 + (bytes[0].toInt() and 0xFF) % 2 // 2 or 3
-        val slice = themes.sortedBy { sha256Hex("$installSeed|$week|${it.name}") }.take(sliceSize)
+        // The rare themes always go in; a three-theme slice adds one of the common ones.
+        val rare = themes.filter { it in RARE }
+        val common = themes.filterNot { it in RARE }.sortedBy { sha256Hex("$installSeed|$week|${it.name}") }
+        val slice = (rare + common).take(sliceSize)
         val shareFraction = ((bytes[1].toInt() and 0xFF) / 255f)
         val share = MIN_SHARE + (MAX_SHARE - MIN_SHARE) * shareFraction
         val offsetHours = ((bytes[2].toInt() and 0xFF) shl 8 or (bytes[3].toInt() and 0xFF)) %

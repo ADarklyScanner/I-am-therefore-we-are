@@ -19,12 +19,15 @@ import com.fauxx.we.letters.MemberDetails
 import com.fauxx.we.letters.PrivacyLaw
 import com.fauxx.we.letters.PrivacyLawRepository
 import com.fauxx.we.letters.PrivacyLaws
+import com.fauxx.we.links.LinkCleaner
+import com.fauxx.we.links.LinkRulesRepository
 import com.fauxx.we.scoreboard.PlatformScore
 import com.fauxx.we.scoreboard.Scoreboard
 import com.fauxx.we.setup.SetupItem
 import com.fauxx.we.setup.SetupItems
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +37,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class SetupRow(val item: SetupItem, val done: Boolean, val autoDetected: Boolean)
@@ -55,6 +59,7 @@ class WeViewModel @Inject constructor(
     private val laws: PrivacyLawRepository,
     private val actionLogDao: ActionLogDao,
     private val profileSnapshotDao: ProfileSnapshotDao,
+    private val linkRules: LinkRulesRepository,
 ) : ViewModel() {
 
     private val setupDoneKey = stringSetPreferencesKey("we_setup_done")
@@ -138,6 +143,27 @@ class WeViewModel @Inject constructor(
     fun saveMember(details: MemberDetails) = viewModelScope.launch { letters.saveMember(details) }
 
     fun setRegion(id: String) = viewModelScope.launch { letters.saveRegion(id) }
+
+    // ------------------------------------------------------------ Link cleaner
+
+    /** When the full ClearURLs list was downloaded, or null if only the built-in rules are in use. */
+    val linkListDownloadedAt: StateFlow<Long?> = linkRules.downloadedAt
+
+    private val _linkListBusy = MutableStateFlow(false)
+    val linkListBusy: StateFlow<Boolean> = _linkListBusy.asStateFlow()
+
+    suspend fun cleanLinks(text: String): LinkCleaner.Result =
+        withContext(Dispatchers.Default) { linkRules.cleaner().cleanText(text) }
+
+    /** Download the ClearURLs list; [done] gets whether it worked. */
+    fun downloadLinkList(done: (Boolean) -> Unit) = viewModelScope.launch {
+        _linkListBusy.value = true
+        val ok = linkRules.download()
+        _linkListBusy.value = false
+        done(ok)
+    }
+
+    fun removeLinkList() = linkRules.remove()
 
     fun addBroker(name: String, email: String, website: String) = viewModelScope.launch {
         letters.add(

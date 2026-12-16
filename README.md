@@ -4,9 +4,11 @@ An Android app that makes your personal data worth less to the companies that bu
 
 It is a fork of [Fauxx](https://github.com/digital-grease/fauxx) by digital-grease, which does the decoy work: believable searches, page visits, tracker cookies, a consistent fake device identity, DNS noise and Play Store browsing, all on the phone with nothing sent to a server. This fork adds:
 
-- **We tab:** group mode, a setup checklist, a proof scoreboard and opt-out letters.
+- **We tab:** group mode, a link cleaner, a setup checklist, a proof scoreboard and opt-out letters.
 - **Group mode:** join a group with a shared phrase. Every phone turns the phrase and the week into the same short list of themes, then takes its own slice of them, at its own pace, starting at its own time. Group themes never take more than 30% of the phone's decoys and come only from a built-in list of non-sensitive interests. Nothing is sent anywhere to join.
-- **Setup checklist:** the browser add-ons and apps that can't live inside this app (Firefox with CanvasBlocker, JShelter or AdNauseam, IronFox, Shelter) and Global Privacy Control, with a test link.
+- **Public calendar:** one shared group anyone can join with a tap, so groups add up instead of pulling apart. Every week has two rare themes (farming, crafts, history, academic, science, outdoors), which a small group can actually move.
+- **Link cleaner:** removes tracking tags (utm, fbclid, gclid, si and many more) and unwraps redirect links. Works from the share sheet, the text-selection menu, or a paste box on the We tab. Uses the app's own rules, or the full [ClearURLs](https://docs.clearurls.xyz/) list if you download it in the app.
+- **Setup checklist:** the browser add-ons and apps that can't live inside this app (Firefox with CanvasBlocker, JShelter or AdNauseam, IronFox, Shelter) and Global Privacy Control, with a test link. Also an AI training checkup (ChatGPT, Claude, Gemini, LinkedIn, Snapchat, X, Gmail, Gboard and more) and the steps to turn off what smart TVs record (Samsung, LG, Vizio, Sony, Roku TVs).
 - **Proof scoreboard:** compares your first and latest imported Google and Facebook ad profiles, so you can see whether the noise moved them.
 - **Opt-out letters:** pick where you live and it writes a delete and do-not-sell request under your law: 20 US states, the EU/EEA, the UK, Canada, Quebec and Brazil, or a plain request anywhere else. It tracks the answer deadline and drafts a complaint to the right regulator when it's missed. You send every letter and complaint yourself. The laws, deadlines and sources are in [docs/PRIVACY-LAWS.md](docs/PRIVACY-LAWS.md).
 
