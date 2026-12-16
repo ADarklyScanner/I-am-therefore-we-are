@@ -1,0 +1,15 @@
+I am therefore we are
+Copyright (C) 2026 the I am therefore we are contributors
+
+This program is a fork of Fauxx by digital-grease
+(https://github.com/digital-grease/fauxx), version 0.10.0, commit 3eaad30.
+Fauxx is Copyright (C) its contributors and is licensed under the
+GNU Affero General Public License, version 3 (see LICENSE). This fork keeps
+that license: every version of this program, changed or not, must stay under
+the AGPL-3.0, and anyone who receives it, including over a network, is
+entitled to its complete source code.
+
+The full Git history of Fauxx is kept in this repository, so every upstream
+change keeps its original author.
+
+Changes in this fork are listed in CHANGES-FROM-FAUXX.md.

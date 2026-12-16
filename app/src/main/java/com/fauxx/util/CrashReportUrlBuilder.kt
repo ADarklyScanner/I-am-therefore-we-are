@@ -15,7 +15,7 @@ import java.net.URLEncoder
 object CrashReportUrlBuilder {
 
     private const val BASE_URL =
-        "https://github.com/digital-grease/fauxx/issues/new?template=crash_report.yml"
+        com.fauxx.we.ProjectLinks.ISSUES + "/new?template=crash_report.yml"
 
     /** Conservative max URL length before GitHub starts 500-ing on long body params. */
     private const val DEFAULT_MAX_URL_LENGTH = 7000

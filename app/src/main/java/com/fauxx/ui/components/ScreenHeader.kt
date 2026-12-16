@@ -48,11 +48,11 @@ import com.fauxx.R
 import com.fauxx.locale.SupportedLocale
 import com.fauxx.ui.viewmodels.LanguageUiState
 
-private const val README_URL = "https://github.com/digital-grease/fauxx#readme"
+private const val README_URL = com.fauxx.we.ProjectLinks.README
 // Opens the issue form picker (crash / bug / feature / question / other). Lands users
 // on the structured forms rather than a blank-issue editor; also enabled because
 // .github/ISSUE_TEMPLATE/config.yml sets blank_issues_enabled: false.
-private const val ISSUES_URL = "https://github.com/digital-grease/fauxx/issues/new/choose"
+private const val ISSUES_URL = com.fauxx.we.ProjectLinks.ISSUES + "/new/choose"
 
 /** Test tags for the parts of [ScreenHeader], so layout tests can find them on any screen. */
 object ScreenHeaderTags {

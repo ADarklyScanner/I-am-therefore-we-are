@@ -46,7 +46,7 @@ import com.fauxx.R
 import com.fauxx.util.CrashReportUrlBuilder
 import com.fauxx.util.FileShare
 
-private const val GITHUB_ISSUES_URL = "https://github.com/digital-grease/fauxx/issues/new"
+private const val GITHUB_ISSUES_URL = com.fauxx.we.ProjectLinks.ISSUES + "/new"
 
 /**
  * Bottom sheet with export options for crash reports and debug logs.

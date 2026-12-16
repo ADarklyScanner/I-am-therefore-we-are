@@ -40,7 +40,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.fauxx"
+        // Renamed from Fauxx's com.fauxx so both apps can sit side by side. The Kotlin namespace
+        // stays com.fauxx so upstream Fauxx changes keep merging cleanly.
+        applicationId = "app.iamthereforeweare"
         minSdk = 26
         targetSdk = 36
         versionCode = versionProps.getProperty("versionCode").toInt()
@@ -73,11 +75,22 @@ android {
 
     flavorDimensions += "distribution"
     productFlavors {
-        // full is the only flavor. It stays a flavor (rather than a flavorless build) so the
-        // applicationId remains com.fauxx.full and F-Droid's build recipe keeps working.
+        // full is the only flavor, kept from Fauxx so its build setup stays unchanged.
         create("full") {
             dimension = "distribution"
-            applicationIdSuffix = ".full"
+        }
+    }
+
+    // A fixed debug key from CI (IATWA_DEBUG_KEYSTORE) keeps test builds installable over each
+    // other. Without it the standard per-machine debug key is used.
+    System.getenv("IATWA_DEBUG_KEYSTORE")?.let { path ->
+        signingConfigs {
+            getByName("debug") {
+                storeFile = file(path)
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
         }
     }
 
