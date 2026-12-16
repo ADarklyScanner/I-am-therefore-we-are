@@ -67,6 +67,11 @@ import com.fauxx.we.links.LinkCleaner
 import com.fauxx.we.setup.SetupSection
 import com.fauxx.we.shadow.ShadowFiles
 import com.fauxx.R
+import com.fauxx.we.cart.SameCart
+import com.fauxx.we.meta.OffMetaActivity
+import com.fauxx.we.noise.NoiseCheck
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import java.text.DateFormat
@@ -97,6 +102,10 @@ fun WeScreen(
     var openShadow by rememberSaveable { mutableStateOf(setOf<String>()) }
     val shadow by viewModel.shadow.collectAsState()
     val appScan by viewModel.appScanState.collectAsState()
+    val noise by viewModel.noise.collectAsState()
+    val metaSenders by viewModel.metaSenders.collectAsState()
+    val metaBusy by viewModel.metaBusy.collectAsState()
+    val cart by viewModel.cart.collectAsState()
 
     LazyColumn(
         modifier = Modifier
@@ -117,6 +126,12 @@ fun WeScreen(
                 onLeave = viewModel::leave,
             )
         }
+
+        item { SectionTitle("Does my noise look real?") }
+        item { NoiseCheckCard(noise, viewModel::runNoiseCheck) }
+
+        item { SectionTitle("Same Cart price test") }
+        item { cart?.let { SameCartCard(it, group.joined, viewModel::saveCart, viewModel::savePastedCodes) } }
 
         item { SectionTitle("Clean a link") }
         item {
@@ -149,6 +164,9 @@ fun WeScreen(
 
         item { SectionTitle("Apps with tracking code") }
         item { AppScanCard(appScan, viewModel::scanApps) }
+
+        item { SectionTitle("Who feeds Meta") }
+        item { WhoFeedsMetaCard(metaSenders, metaBusy, viewModel::importMeta, viewModel::clearMeta) }
 
         item { SectionTitle("Files kept on you") }
         item { ShadowIntro(viewModel.shadowList.sourceName, viewModel.shadowList.source, viewModel.shadowList.asOf, shadow, now) }
@@ -783,6 +801,164 @@ private fun AddBrokerCard(
                     TextButton(onClick = onRemoveCalifornia) { Text("Remove") }
                 }
             }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Noise check
+
+@Composable
+private fun NoiseCheckCard(results: List<NoiseCheck.Result>?, onRun: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Checks the last week of decoys for the patterns that let trackers filter noise out: " +
+                "activity at night, a steady timer, topic-hopping, repeats, and an even spread over everything.",
+                style = MaterialTheme.typography.bodySmall)
+            results?.let { list ->
+                val warns = list.count { it.status == NoiseCheck.Status.WARN }
+                if (list.none { it.status == NoiseCheck.Status.NOT_ENOUGH }) {
+                    Text(if (warns == 0) "Looks like a person on all ${list.size} checks."
+                        else "$warns of ${list.size} checks could be better.", fontWeight = FontWeight.SemiBold)
+                }
+                for (r in list) {
+                    HorizontalDivider()
+                    val mark = when (r.status) {
+                        NoiseCheck.Status.PASS -> "OK"
+                        NoiseCheck.Status.WARN -> "Fix"
+                        NoiseCheck.Status.NOT_ENOUGH -> "Wait"
+                    }
+                    Text("$mark  ${r.title}: ${r.value}", fontWeight = FontWeight.SemiBold,
+                        color = if (r.status == NoiseCheck.Status.WARN) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.onSurface)
+                    r.advice?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                }
+            }
+            Button(onClick = onRun) { Text(if (results == null) "Check my noise" else "Check again") }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Who feeds Meta
+
+@Composable
+private fun WhoFeedsMetaCard(
+    senders: List<OffMetaActivity.Sender>,
+    busy: Boolean,
+    onImport: (Uri, (Int?) -> Unit) -> Unit,
+    onClear: () -> Unit,
+) {
+    val context = LocalContext.current
+    var showAll by rememberSaveable { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onImport(uri) { n ->
+            val msg = if (n == null || n == 0) context.getString(R.string.we_meta_none)
+                else context.getString(R.string.we_meta_read, n)
+            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+        }
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Lists the companies that sent Meta data about what you did outside Facebook and Instagram. " +
+                "Request a JSON download in Meta's Accounts Center (Your information and permissions > Download your information), " +
+                "then pick the zip here. It's read on this phone and only the company names are kept.",
+                style = MaterialTheme.typography.bodySmall)
+            if (senders.isNotEmpty()) {
+                Text("${senders.size} companies, ${senders.sumOf { it.events }} events", fontWeight = FontWeight.SemiBold)
+                for (s in if (showAll) senders else senders.take(10)) {
+                    Text("${s.name}: ${s.events}", style = MaterialTheme.typography.bodySmall)
+                }
+                if (senders.size > 10) {
+                    TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Show fewer" else "Show all ${senders.size}") }
+                }
+                Text("To cut it off from here on, open Accounts Center > Your information and permissions > " +
+                    "Your activity off Meta technologies > Manage future activity, and turn it off.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(enabled = !busy, onClick = { picker.launch(arrayOf("*/*")) }) {
+                    Text(if (busy) "Reading..." else if (senders.isEmpty()) "Pick my download" else "Read another")
+                }
+                if (senders.isNotEmpty()) {
+                    OutlinedButton(onClick = {
+                        copy(context, "companies", OffMetaActivity.shareText(senders))
+                        Toast.makeText(context, context.getString(R.string.we_copied), Toast.LENGTH_SHORT).show()
+                    }) { Text("Copy list") }
+                    TextButton(onClick = onClear) { Text("Clear") }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Same Cart
+
+@Composable
+private fun SameCartCard(
+    state: WeViewModel.CartState,
+    inGroup: Boolean,
+    onSave: (String, String, List<String>) -> String,
+    onPasted: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    var store by rememberSaveable(state.week) { mutableStateOf(state.mine?.store.orEmpty()) }
+    var place by rememberSaveable(state.week) { mutableStateOf(state.mine?.place.orEmpty()) }
+    var prices by remember(state.week) {
+        mutableStateOf(state.mine?.cents?.map { c -> c?.let { SameCart.money(it).removePrefix("\$") }.orEmpty() }
+            ?: List(state.items.size) { "" })
+    }
+    var pasted by rememberSaveable(state.week) { mutableStateOf(state.pasted) }
+    var open by rememberSaveable { mutableStateOf(false) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text((if (inGroup) "Everyone in your group" else "Everyone on the public calendar") +
+                " gets the same ${state.items.size} items this week. Look them up in your grocery app, " +
+                "enter the prices, and swap codes with people shopping the same store. Different prices at the " +
+                "same store and time mean the store is pricing by person.",
+                style = MaterialTheme.typography.bodySmall)
+            if (state.comparisons.isNotEmpty()) {
+                for (c in state.comparisons) {
+                    HorizontalDivider()
+                    Text("${c.store}${if (c.place.isNotBlank()) ", " + c.place else ""}: ${c.people} people, " +
+                        "${c.differing} of ${c.items.size} items priced differently", fontWeight = FontWeight.SemiBold)
+                    for (i in c.items.filter { it.differs }) {
+                        Text("${i.item}: ${SameCart.money(i.lowCents)} to ${SameCart.money(i.highCents)}",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            } else if (state.codesThisWeek > 0) {
+                Text("${state.codesThisWeek} code(s) this week. A store shows up once two people have codes for it.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            TextButton(onClick = { open = !open }) { Text(if (open) "Hide this week's list" else "Enter my prices") }
+            if (open) {
+                OutlinedTextField(store, { store = it }, label = { Text("Store or app") }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(place, { place = it }, label = { Text("Store location (city or branch)") }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth())
+                state.items.forEachIndexed { i, item ->
+                    OutlinedTextField(
+                        value = prices.getOrElse(i) { "" },
+                        onValueChange = { v -> prices = prices.toMutableList().also { it[i] = v } },
+                        label = { Text(item) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Button(enabled = store.isNotBlank() && prices.any { SameCart.parsePrice(it) != null }, onClick = {
+                    val code = onSave(store, place, prices)
+                    copy(context, "Same Cart code", code)
+                    Toast.makeText(context, context.getString(R.string.we_copied), Toast.LENGTH_SHORT).show()
+                }) { Text("Save and copy my code") }
+            }
+            OutlinedTextField(
+                value = pasted,
+                onValueChange = { pasted = it },
+                label = { Text("Paste other people's codes") },
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 6,
+            )
+            OutlinedButton(onClick = { onPasted(pasted) }) { Text("Compare") }
         }
     }
 }

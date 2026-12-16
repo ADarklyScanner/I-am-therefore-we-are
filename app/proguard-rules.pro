@@ -60,3 +60,4 @@
 -keep class com.fauxx.we.shadow.ReportingCompany { *; }
 -keep class com.fauxx.we.shadow.ReportingList { *; }
 -keep enum com.fauxx.we.letters.PrivacyRight { *; }
+-keep class com.fauxx.we.meta.OffMetaActivity$Sender { *; }

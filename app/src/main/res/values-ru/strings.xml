@@ -716,4 +716,7 @@
     <string name="clean_link_download_failed">Не удалось загрузить список. Проверьте подключение и попробуйте снова.</string>
     <string name="clean_link_downloaded">Список ClearURLs загружен</string>
     <string name="we_brokers_downloaded">Реестр Калифорнии загружен: %d компаний</string>
+    <string name="we_meta_read">Из вашей выгрузки Facebook прочитано компаний: %d</string>
+    <string name="we_meta_none">В этом файле нет активности вне Facebook. Выберите весь zip-архив выгрузки или JSON-файл об активности вне технологий Meta.</string>
+    <string name="we_copied">Скопировано</string>
 </resources>

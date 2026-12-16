@@ -693,4 +693,7 @@
     <string name="clean_link_download_failed">Impossible de télécharger la liste. Vérifiez votre connexion et réessayez.</string>
     <string name="clean_link_downloaded">Liste ClearURLs téléchargée</string>
     <string name="we_brokers_downloaded">Registre californien téléchargé : %d courtiers</string>
+    <string name="we_meta_read">%d entreprises lues dans votre téléchargement Facebook</string>
+    <string name="we_meta_none">Aucune activité hors Facebook dans ce fichier. Choisissez le zip complet du téléchargement ou le fichier JSON sur l\'activité en dehors des technologies Meta.</string>
+    <string name="we_copied">Copié</string>
 </resources>

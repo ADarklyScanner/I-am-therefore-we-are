@@ -693,4 +693,7 @@
     <string name="clean_link_download_failed">No se pudo descargar la lista. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="clean_link_downloaded">Lista de ClearURLs descargada</string>
     <string name="we_brokers_downloaded">Registro de California descargado: %d empresas</string>
+    <string name="we_meta_read">Se leyeron %d empresas de tu descarga de Facebook</string>
+    <string name="we_meta_none">No se encontró actividad fuera de Facebook en ese archivo. Elige el zip completo de la descarga o el archivo JSON sobre la actividad fuera de las tecnologías de Meta.</string>
+    <string name="we_copied">Copiado</string>
 </resources>

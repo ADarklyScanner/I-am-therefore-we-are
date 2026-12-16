@@ -32,6 +32,14 @@ import com.fauxx.we.shadow.ReportingCompany
 import com.fauxx.we.shadow.ReportingList
 import com.fauxx.we.shadow.ShadowFiles
 import com.fauxx.we.setup.SetupItems
+import com.fauxx.we.cart.SameCart
+import com.fauxx.we.group.GroupThemes
+import com.fauxx.we.meta.OffMetaActivity
+import com.fauxx.we.noise.NoiseCheck
+import android.net.Uri
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -248,4 +256,103 @@ class WeViewModel @Inject constructor(
     fun markAnswered(id: String, answered: Boolean) = viewModelScope.launch {
         letters.change(id) { it.copy(answeredAt = if (answered) System.currentTimeMillis() else null) }
     }
+
+    // ------------------------------------------------------------ Noise check
+
+    private val _noise = MutableStateFlow<List<NoiseCheck.Result>?>(null)
+    val noise: StateFlow<List<NoiseCheck.Result>?> = _noise.asStateFlow()
+
+    fun runNoiseCheck() = viewModelScope.launch {
+        val since = System.currentTimeMillis() - NoiseCheck.WEEK_MS
+        val actions = actionLogDao.getAllForExport()
+            .filter { it.timestamp > since }
+            .map { NoiseCheck.Action(it.timestamp, it.category.name, it.detail) }
+        _noise.value = withContext(Dispatchers.Default) { NoiseCheck.run(actions) }
+    }
+
+    // ------------------------------------------------------------ Who feeds Meta
+
+    private val metaKey = stringPreferencesKey("we_meta_senders")
+    private val metaAtKey = stringPreferencesKey("we_meta_read_at")
+    private val gson = Gson()
+    private val senderListType = object : TypeToken<List<OffMetaActivity.Sender>>() {}.type
+
+    val metaSenders: StateFlow<List<OffMetaActivity.Sender>> = dataStore.data.map { prefs ->
+        prefs[metaKey]?.let { runCatching { gson.fromJson<List<OffMetaActivity.Sender>>(it, senderListType) }.getOrNull() }
+            .orEmpty()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val _metaBusy = MutableStateFlow(false)
+    val metaBusy: StateFlow<Boolean> = _metaBusy.asStateFlow()
+
+    /** Reads a Facebook download (zip or the JSON file); [done] gets the number of companies, or null. */
+    fun importMeta(uri: Uri, done: (Int?) -> Unit) = viewModelScope.launch {
+        _metaBusy.value = true
+        val senders = withContext(Dispatchers.IO) {
+            runCatching {
+                context.contentResolver.openInputStream(uri)?.use { raw ->
+                    val input = java.io.BufferedInputStream(raw)
+                    input.mark(4)
+                    val head = ByteArray(2)
+                    val n = input.read(head)
+                    input.reset()
+                    OffMetaActivity.read(input, isZip = n == 2 && head[0] == 'P'.code.toByte() && head[1] == 'K'.code.toByte())
+                }
+            }.getOrNull()
+        }
+        if (!senders.isNullOrEmpty()) {
+            dataStore.edit {
+                it[metaKey] = gson.toJson(senders)
+                it[metaAtKey] = System.currentTimeMillis().toString()
+            }
+        }
+        _metaBusy.value = false
+        done(senders?.size)
+    }
+
+    fun clearMeta() = viewModelScope.launch {
+        dataStore.edit {
+            it.remove(metaKey)
+            it.remove(metaAtKey)
+        }
+    }
+
+    // ------------------------------------------------------------ Same Cart
+
+    private val cartMineKey = stringPreferencesKey("we_cart_mine")
+    private val cartPastedKey = stringPreferencesKey("we_cart_pasted")
+
+    data class CartState(
+        val week: Long,
+        val items: List<String>,
+        val mine: SameCart.Entry?,
+        val pasted: String,
+        val comparisons: List<SameCart.Comparison>,
+        val codesThisWeek: Int,
+    )
+
+    val cart: StateFlow<CartState?> = combine(dataStore.data, groupState, now) { prefs, g, t ->
+        val week = GroupThemes.weekIndex(t)
+        val mine = prefs[cartMineKey]?.let { SameCart.decodeAll(it).firstOrNull() }?.takeIf { it.week == week }
+        val pasted = prefs[cartPastedKey].orEmpty()
+        val entries = SameCart.decodeAll(pasted) + listOfNotNull(mine)
+        CartState(
+            week = week,
+            items = SameCart.weekItems(g.phrase, week),
+            mine = mine,
+            pasted = pasted,
+            comparisons = SameCart.compare(entries, g.phrase, week),
+            codesThisWeek = entries.filter { it.week == week }.distinct().size,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Saves this phone's prices and returns the code to share. */
+    fun saveCart(store: String, place: String, prices: List<String>): String {
+        val week = GroupThemes.weekIndex(System.currentTimeMillis())
+        val code = SameCart.encode(SameCart.Entry(week, store, place, prices.map { SameCart.parsePrice(it) }))
+        viewModelScope.launch { dataStore.edit { it[cartMineKey] = code } }
+        return code
+    }
+
+    fun savePastedCodes(text: String) = viewModelScope.launch { dataStore.edit { it[cartPastedKey] = text.take(20_000) } }
 }

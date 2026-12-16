@@ -688,4 +688,7 @@
     <string name="clean_link_download_failed">Couldn\'t download the list. Check your connection and try again.</string>
     <string name="clean_link_downloaded">ClearURLs list downloaded</string>
     <string name="we_brokers_downloaded">California registry downloaded: %d brokers</string>
+    <string name="we_meta_read">Read %d companies from your Facebook download</string>
+    <string name="we_meta_none">No off-Facebook activity found in that file. Pick the whole download zip, or the JSON file about activity off Meta technologies.</string>
+    <string name="we_copied">Copied</string>
 </resources>

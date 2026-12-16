@@ -38,4 +38,7 @@ Kotlin package (`com.fauxx`) is unchanged so upstream fixes merge cleanly.
   - **Opt-out letters** by where the member lives (20 US states, EU/EEA, UK, Canada, Quebec,
     Brazil, or a plain request elsewhere), with each law's deadline and a drafted complaint to its
     regulator once a deadline passes. The member sends letters and files complaints themselves.
-    Data: `app/src/main/assets/privacy_laws.json`; table: `docs/PRIVACY-LAWS.md`.
+    Data: `app/src/main/assets/privacy_laws.json`; table: `docs/PRIVACY-LAWS.md`.  - **Noise check** (`we/noise`): five checks on the last 7 days of the action log, done on the phone.
+  - **Same Cart price test** (`we/cart`): a weekly shared grocery list from the group phrase, and one-line price codes to compare.
+  - **Who feeds Meta** (`we/meta`): reads the off-Meta activity file from a Facebook download zip or JSON and keeps company names and event counts.
+
