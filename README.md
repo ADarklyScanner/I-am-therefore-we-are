@@ -19,6 +19,8 @@ It is a fork of [Fauxx](https://github.com/digital-grease/fauxx) by digital-grea
 - **Proof scoreboard:** compares your first and latest imported Google and Facebook ad profiles, so you can see whether the noise moved them.
 - **Opt-out letters:** pick where you live and it writes a delete and do-not-sell request under your law: 20 US states, the EU/EEA, the UK, Canada, Quebec and Brazil, or a plain request anywhere else. It tracks the answer deadline and drafts a complaint to the right regulator when it's missed. A company lookup fills in contacts from [Datenanfragen](https://github.com/datenanfragen/data) (CC0) and, if you download it, California's data broker registry. You send every letter and complaint yourself. The laws, deadlines and sources are in [docs/PRIVACY-LAWS.md](docs/PRIVACY-LAWS.md).
 
+Planned next, not built yet: **Count me in when enough join**, group actions that start only once enough people pledge. See [ROADMAP.md](ROADMAP.md).
+
 What it never does: click ads, buy things, like posts, sign in to your accounts, or search sensitive topics such as health, pregnancy, debt, dating or religion.
 
 ## Install
