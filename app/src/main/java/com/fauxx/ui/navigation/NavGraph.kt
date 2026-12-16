@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Widgets
@@ -54,6 +55,7 @@ sealed class Screen(val route: String, @androidx.annotation.StringRes val labelR
     object Modules : Screen("modules", R.string.nav_modules)
     object Log : Screen("log", R.string.nav_log)
     object Settings : Screen("settings", R.string.nav_settings)
+    object We : Screen("we", R.string.nav_we)
     object Onboarding : Screen("onboarding", R.string.nav_onboarding)
     object About : Screen("about", R.string.about_title)
     object Faq : Screen("faq", R.string.faq_title)
@@ -63,6 +65,7 @@ sealed class Screen(val route: String, @androidx.annotation.StringRes val labelR
 
 private val bottomNavItems = listOf(
     Screen.Dashboard to Icons.Default.Dashboard,
+    Screen.We to Icons.Default.Groups,
     Screen.Targeting to Icons.Default.FilterList,
     Screen.Modules to Icons.Default.Widgets,
     Screen.Log to Icons.Default.History,
@@ -135,6 +138,11 @@ fun FauxxNavGraph(showOnboarding: Boolean) {
                     composable(Screen.Targeting.route) {
                         TargetingScreen(
                             onEditProfile = { navController.navigate(Screen.Onboarding.route) }
+                        )
+                    }
+                    composable(Screen.We.route) {
+                        com.fauxx.we.ui.WeScreen(
+                            onOpenTargeting = { navController.openTab(Screen.Targeting.route) }
                         )
                     }
                     composable(Screen.Modules.route) { ModulesScreen() }

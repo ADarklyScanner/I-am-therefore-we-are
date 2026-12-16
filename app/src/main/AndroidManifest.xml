@@ -57,6 +57,11 @@
         <package android:name="com.android.vending" />
         <!-- #341: the dashboard hints that DuckDuckGo App Tracking Protection may block trackers -->
         <package android:name="com.duckduckgo.mobile.android" />
+        <!-- The We tab's setup checklist ticks these off when they're installed -->
+        <package android:name="org.mozilla.firefox" />
+        <package android:name="org.ironfoxoss.ironfox" />
+        <package android:name="com.brave.browser" />
+        <package android:name="net.typeblog.shelter" />
     </queries>
 
     <application

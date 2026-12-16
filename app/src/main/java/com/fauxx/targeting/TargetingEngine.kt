@@ -94,6 +94,9 @@ class TargetingEngine private constructor(
     private val layer3Enabled = MutableStateFlow(false)
     private val adversarialAllocationEnabled = MutableStateFlow(false)
 
+    /** Group mode's mix for this phone right now, or null when not in a group or not started. */
+    private val groupBlend = MutableStateFlow<com.fauxx.we.group.GroupBlend?>(null)
+
     /** Default uniform weights used before first layer emission. */
     private val uniformWeights: Map<CategoryPool, Float> =
         CategoryPool.values().associateWith { 1f / CategoryPool.values().size }
@@ -120,7 +123,8 @@ class TargetingEngine private constructor(
         layer1Enabled,
         layer2Enabled,
         layer3Enabled,
-        adversarialAllocationEnabled
+        adversarialAllocationEnabled,
+        groupBlend
     ) { flows ->
         @Suppress("UNCHECKED_CAST")
         val l0 = flows[0] as Map<CategoryPool, Float>
@@ -134,6 +138,7 @@ class TargetingEngine private constructor(
         val l2On = flows[5] as Boolean
         val l3On = flows[6] as Boolean
         val allocOn = flows[7] as Boolean
+        val blend = flows[8] as com.fauxx.we.group.GroupBlend?
         val combined = CategoryPool.values().associateWith { category ->
             val w0 = l0.getOrDefault(category, 1f)
             val w1 = if (l1On) l1.getOrDefault(category, 1f) else 1f
@@ -142,7 +147,7 @@ class TargetingEngine private constructor(
             w0 * w1 * w2 * w3
         }
         val normalized = normalizer.normalizeComplete(combined)
-        if (!allocOn) {
+        val allocated = if (!allocOn) {
             normalized
         } else {
             // The user's real/known interests are the categories the active suppression layers
@@ -155,7 +160,13 @@ class TargetingEngine private constructor(
             }
             allocator.allocate(normalized, protectedInterests)
         }
+        // Group mode goes last, so a group's themes always get this phone's chosen share.
+        if (blend == null) allocated
+        else com.fauxx.we.group.GroupThemes.blend(allocated, blend.slice, blend.share)
     }.stateIn(singletonScope, SharingStarted.Eagerly, uniformWeights)
+
+    /** Set or clear group mode's mix (see com.fauxx.we.group.GroupBlendRunner). */
+    fun setGroupBlend(blend: com.fauxx.we.group.GroupBlend?) { groupBlend.value = blend }
 
     /** Enable or disable Layer 1 (self-report). */
     fun setLayer1Enabled(enabled: Boolean) { layer1Enabled.value = enabled }

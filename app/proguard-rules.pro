@@ -53,3 +53,6 @@
 # over for the wire schema, nor the paired_peers entity columns).
 -keep class com.fauxx.sync.wire.PairingPayload { *; }
 -keep class com.fauxx.sync.data.PairedPeerEntity { *; }
+
+# I am therefore we are: opt-out letters are stored as Gson JSON
+-keep class com.fauxx.we.letters.Broker { *; }

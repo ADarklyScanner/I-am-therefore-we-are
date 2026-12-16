@@ -216,6 +216,7 @@
     <string name="nav_modules">Módulos</string>
     <string name="nav_log">Registro</string>
     <string name="nav_settings">Ajustes</string>
+    <string name="nav_we">Nosotros</string>
     <string name="nav_onboarding">Bienvenida</string>
     <string name="nav_back_content_desc">Atrás</string>
     <string name="nav_help_content_desc">Ayuda</string>

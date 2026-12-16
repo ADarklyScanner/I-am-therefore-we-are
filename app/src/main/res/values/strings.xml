@@ -211,6 +211,7 @@
     <string name="nav_modules">Modules</string>
     <string name="nav_log">Log</string>
     <string name="nav_settings">Settings</string>
+    <string name="nav_we">We</string>
     <string name="nav_onboarding">Onboarding</string>
     <string name="nav_back_content_desc">Back</string>
     <string name="nav_help_content_desc">Help</string>

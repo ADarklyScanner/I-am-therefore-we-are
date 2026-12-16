@@ -50,6 +50,9 @@ class FauxxApp : Application(), Configuration.Provider {
     @Inject
     lateinit var localeManager: LocaleManager
 
+    @Inject
+    lateinit var groupBlendRunner: com.fauxx.we.group.GroupBlendRunner
+
     /**
      * Read the language chosen in the app once, for [AppLocale]'s users in this process.
      *
@@ -168,6 +171,13 @@ class FauxxApp : Application(), Configuration.Provider {
             )
         } catch (e: Exception) {
             Log.e("FauxxApp", "Failed to schedule engine reconcile worker", e)
+        }
+
+        // Group mode: keep the engine's mix in step with this phone's group plan.
+        try {
+            groupBlendRunner.start()
+        } catch (e: Exception) {
+            Log.e("FauxxApp", "Failed to start group mode", e)
         }
     }
 
