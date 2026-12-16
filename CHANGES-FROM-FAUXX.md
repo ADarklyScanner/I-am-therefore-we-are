@@ -26,6 +26,14 @@ Kotlin package (`com.fauxx`) is unchanged so upstream fixes merge cleanly.
     the text-selection menu.
   - **Setup checklist,** including Global Privacy Control, with installed apps ticked automatically, plus an AI
     training checkup and smart TV (ACR) steps.
+  - **App scan** (`we/apps`): reads the class names in each launcher app's dex files for a short
+    list of SDK packages. Launcher apps are visible through a `<queries>` intent filter, so no
+    QUERY_ALL_PACKAGES permission.
+  - **Files kept on you** (`we/shadow`): the CFPB's list of specialty consumer reporting
+    companies in `assets/reporting_companies.json`, with a yearly "ask again" date per company.
+  - **Company lookup** for letters: `assets/companies.json`, built from Datenanfragen (CC0) by
+    `scripts/companies_from_datenanfragen.py`, plus California's data broker registry CSV when the
+    member downloads it.
   - **Scoreboard** comparing each platform's first and latest imported ad profile.
   - **Opt-out letters** by where the member lives (20 US states, EU/EEA, UK, Canada, Quebec,
     Brazil, or a plain request elsewhere), with each law's deadline and a drafted complaint to its

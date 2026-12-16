@@ -1,0 +1,504 @@
+{
+ "source": "https://files.consumerfinance.gov/f/documents/cfpb_consumer-reporting-companies_list_2025.pdf",
+ "sourceName": "CFPB list of consumer reporting companies",
+ "asOf": "January 2025",
+ "companies": [
+  {
+   "id": "equifax-experian-and-transunion",
+   "category": "Nationwide credit reports",
+   "name": "Equifax, Experian and TransUnion",
+   "website": "https://www.annualcreditreport.com",
+   "phone": "877-322-8228 (Option 1)",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "accurate-background",
+   "category": "Employment screening",
+   "name": "Accurate Background",
+   "website": "https://accurate.com",
+   "phone": "800-784-3911",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "adp-screening-selection-services",
+   "category": "Employment screening",
+   "name": "ADP Screening & Selection Services",
+   "website": "https://adpselect.com",
+   "phone": "888-606-7868 (Option 2)",
+   "freezeOrOptOut": false,
+   "note": "Click \"Applicant Resources\""
+  },
+  {
+   "id": "asurint",
+   "category": "Employment screening",
+   "name": "Asurint",
+   "website": "https://asurint.com",
+   "phone": "800-906-2034",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "backgroundchecks-com",
+   "category": "Employment screening",
+   "name": "backgroundchecks.com",
+   "website": "https://backgroundchecks.com",
+   "phone": "866-265-6602",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "blend-insights",
+   "category": "Employment screening",
+   "name": "Blend Insights",
+   "website": "https://blend.com",
+   "phone": "855-520-1012",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "ccc-verify",
+   "category": "Employment screening",
+   "name": "CCC Verify",
+   "website": "https://cccverify.com",
+   "phone": "855-901-3099",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "certiphi",
+   "category": "Employment screening",
+   "name": "Certiphi",
+   "website": "https://certiphi.com",
+   "phone": "800-260-1680",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "checkr",
+   "category": "Employment screening",
+   "name": "Checkr",
+   "website": "https://checkr.com",
+   "phone": "844-824-3257",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "cisive",
+   "category": "Employment screening",
+   "name": "Cisive",
+   "website": "https://cisive.com",
+   "phone": "855-881-0716",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "disa-global-solutions",
+   "category": "Employment screening",
+   "name": "DISA Global Solutions",
+   "website": "https://disa.com",
+   "phone": "281-673-2400",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "empinfo",
+   "category": "Employment screening",
+   "name": "EmpInfo",
+   "website": "https://empinfo.com",
+   "phone": "800-274-9694",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "experian-verify",
+   "category": "Employment screening",
+   "name": "Experian Verify",
+   "website": "https://experianverify.com",
+   "phone": "866-312-8266",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "fama-technologies",
+   "category": "Employment screening",
+   "name": "Fama Technologies",
+   "website": "https://fama.io",
+   "phone": "888-748-3281",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "first-advantage",
+   "category": "Employment screening",
+   "name": "First Advantage",
+   "website": "https://fadv.com",
+   "phone": "800-845-6004",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "ferretly",
+   "category": "Employment screening",
+   "name": "Ferretly",
+   "website": "https://ferretly.com",
+   "phone": "833-337-7385",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "hireright",
+   "category": "Employment screening",
+   "name": "HireRight",
+   "website": "https://hireright.com",
+   "phone": "866-521-6995",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "intellicorp",
+   "category": "Employment screening",
+   "name": "IntelliCorp",
+   "website": "https://intellicorp.net",
+   "phone": "888-946-8355 or 866-202-1436 for Spanish",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "openonline",
+   "category": "Employment screening",
+   "name": "OPENonline",
+   "website": "https://openonline.com",
+   "phone": "877-263-8033 (Option 1)",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "pinwheel",
+   "category": "Employment screening",
+   "name": "Pinwheel",
+   "website": "https://pinwheelapi.com",
+   "phone": null,
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "pre-employ-com",
+   "category": "Employment screening",
+   "name": "Pre-employ.com",
+   "website": "https://pre-employ.com",
+   "phone": "855-940-3232 or 530-629-5296 (Option 3)",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "sterling",
+   "category": "Employment screening",
+   "name": "Sterling",
+   "website": "https://sterlingcheck.com",
+   "phone": "888-889-5248",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "the-work-number",
+   "category": "Employment screening",
+   "name": "The Work Number",
+   "website": "https://theworknumber.com",
+   "phone": "866-222-5880 or 866-604-6570",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "truework",
+   "category": "Employment screening",
+   "name": "Truework",
+   "website": "https://truework.com",
+   "phone": "833-878-3967",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "universal-background-screening",
+   "category": "Employment screening",
+   "name": "Universal Background Screening",
+   "website": "https://universalbackground.com",
+   "phone": "877-263-8033 (Option 1)",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "amrent",
+   "category": "Tenant screening",
+   "name": "AmRent",
+   "website": "https://amrent.com",
+   "phone": "888-898-6196",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "appfolio",
+   "category": "Tenant screening",
+   "name": "AppFolio",
+   "website": "https://appfolio.com",
+   "phone": "866-359-3630",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "contemporary-information-corp-cic",
+   "category": "Tenant screening",
+   "name": "Contemporary Information Corp. (CIC)",
+   "website": "https://cicreports.com",
+   "phone": "888-316-4242",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "experian-rentbureau",
+   "category": "Tenant screening",
+   "name": "Experian RentBureau",
+   "website": "https://experian.com/rentbureau",
+   "phone": "877-704-4519",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "first-advantage-resident-solutions",
+   "category": "Tenant screening",
+   "name": "First Advantage Resident Solutions",
+   "website": "https://fadv.com/resident-solutions",
+   "phone": "800-845-6004",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "realpage-leasingdesk",
+   "category": "Tenant screening",
+   "name": "RealPage (LeasingDesk)",
+   "website": "https://realpage.com",
+   "phone": "866-934-1124",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "rentgrow",
+   "category": "Tenant screening",
+   "name": "RentGrow",
+   "website": "https://rentgrow.com",
+   "phone": "800-898-1351",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "saferent-solutions",
+   "category": "Tenant screening",
+   "name": "SafeRent Solutions",
+   "website": "https://saferentsolutions.com",
+   "phone": "888-333-2413",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "screening-reports",
+   "category": "Tenant screening",
+   "name": "Screening Reports",
+   "website": "https://screeningreports.com",
+   "phone": "954-526-6110",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "transunion-smartmove",
+   "category": "Tenant screening",
+   "name": "TransUnion SmartMove",
+   "website": "https://mysmartmove.com",
+   "phone": "800-230-9376 (Option 4)",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "certegy-payment-solutions",
+   "category": "Bank accounts and checks",
+   "name": "Certegy Payment Solutions",
+   "website": "https://askcertegy.com",
+   "phone": "800-237-3826",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "chexsystems",
+   "category": "Bank accounts and checks",
+   "name": "ChexSystems",
+   "website": "https://chexsystems.com",
+   "phone": "800-428-9623",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "crosscheck",
+   "category": "Bank accounts and checks",
+   "name": "CrossCheck",
+   "website": "https://cross-check.com",
+   "phone": "800-843-0760",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "early-warning-services",
+   "category": "Bank accounts and checks",
+   "name": "Early Warning Services",
+   "website": "https://earlywarning.com",
+   "phone": "800-745-1560",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "global-payments-check-services",
+   "category": "Bank accounts and checks",
+   "name": "Global Payments Check Services",
+   "website": "https://globalpayments.com",
+   "phone": "800-638-4600 (Ext. 410)",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "telecheck",
+   "category": "Bank accounts and checks",
+   "name": "TeleCheck",
+   "website": "https://firstdata.com/telecheck",
+   "phone": "800-366-2425",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "a-plus-property-verisk",
+   "category": "Home and car insurance",
+   "name": "A-PLUS Property (Verisk)",
+   "website": "https://verisk.com",
+   "phone": "800-627-3487 (Option 2) or 800-709-8842",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "arity",
+   "category": "Home and car insurance",
+   "name": "Arity",
+   "website": "https://arity.com",
+   "phone": "800-654-1412",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "connected-analytic-services-cas",
+   "category": "Home and car insurance",
+   "name": "Connected Analytic Services (CAS)",
+   "website": "https://connectedanalyticservices.com",
+   "phone": null,
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "drivers-history",
+   "category": "Home and car insurance",
+   "name": "Drivers History",
+   "website": "https://drivershistory.com",
+   "phone": "855-694-1555",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "insurance-information-exchange-iix",
+   "category": "Home and car insurance",
+   "name": "Insurance Information Exchange (iiX)",
+   "website": "https://iix.com",
+   "phone": "800-683-8553 (Option 6)",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "lexisnexis-c-l-u-e-and-telematics-ondemand",
+   "category": "Home and car insurance",
+   "name": "LexisNexis C.L.U.E. and Telematics OnDemand",
+   "website": "https://risk.lexisnexis.com",
+   "phone": "866-897-8126",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "mib",
+   "category": "Medical",
+   "name": "MIB",
+   "website": "https://mib.com",
+   "phone": "866-692-6901",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "milliman-intelliscript",
+   "category": "Medical",
+   "name": "Milliman IntelliScript",
+   "website": "https://rxhistories.com",
+   "phone": "877-211-4816",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "clarity-services",
+   "category": "Payday and subprime lending",
+   "name": "Clarity Services",
+   "website": "https://clarityservices.com",
+   "phone": "866-390-3118 (Option 1 for a freeze, Option 4 for your report)",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "datax",
+   "category": "Payday and subprime lending",
+   "name": "DataX",
+   "website": "https://datax.com",
+   "phone": "800-295-4790",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "factortrust",
+   "category": "Payday and subprime lending",
+   "name": "FactorTrust",
+   "website": "https://factortrust.com",
+   "phone": "844-773-3321",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "microbilt",
+   "category": "Payday and subprime lending",
+   "name": "MicroBilt",
+   "website": "https://microbilt.com",
+   "phone": "888-222-7621 or 800-884-4747 (Option 5)",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "teletrack",
+   "category": "Payday and subprime lending",
+   "name": "Teletrack",
+   "website": "https://consumers.teletrack.com",
+   "phone": "877-309-5226",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "innovis",
+   "category": "Other credit files",
+   "name": "Innovis",
+   "website": "https://innovis.com",
+   "phone": "800-540-2505 or 866-712-0021",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "lexisnexis-risk-solutions",
+   "category": "Other credit files",
+   "name": "LexisNexis Risk Solutions",
+   "website": "https://risk.lexisnexis.com",
+   "phone": "866-897-8126",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "sagestream",
+   "category": "Other credit files",
+   "name": "SageStream",
+   "website": "https://sagestreamllc.com",
+   "phone": "866-897-8126",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "national-consumer-telecom-utilities-exchange-nctue",
+   "category": "Phone and utilities",
+   "name": "National Consumer Telecom & Utilities Exchange (NCTUE)",
+   "website": "https://nctue.com",
+   "phone": "866-349-5185",
+   "freezeOrOptOut": true
+  },
+  {
+   "id": "the-retail-equation",
+   "category": "Store returns",
+   "name": "The Retail Equation",
+   "website": "https://theretailequation.com",
+   "phone": "800-652-2331",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "central-credit",
+   "category": "Gambling",
+   "name": "Central Credit",
+   "website": "https://everi.com",
+   "phone": "800-566-2087",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "ncc-national-cred-a-chek",
+   "category": "Gambling",
+   "name": "NCC (National Cred-A-Chek)",
+   "website": "https://nccreports.com",
+   "phone": "800-421-2168",
+   "freezeOrOptOut": false
+  },
+  {
+   "id": "vip-preferred",
+   "category": "Gambling",
+   "name": "VIP Preferred",
+   "website": "https://vippreferred.com",
+   "phone": "800-500-1973",
+   "freezeOrOptOut": false
+  }
+ ]
+}

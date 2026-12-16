@@ -692,4 +692,5 @@
     <string name="clean_link_copied">Lien copié</string>
     <string name="clean_link_download_failed">Impossible de télécharger la liste. Vérifiez votre connexion et réessayez.</string>
     <string name="clean_link_downloaded">Liste ClearURLs téléchargée</string>
+    <string name="we_brokers_downloaded">Registre californien téléchargé : %d courtiers</string>
 </resources>

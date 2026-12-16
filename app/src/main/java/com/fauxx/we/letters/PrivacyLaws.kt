@@ -65,7 +65,7 @@ object PrivacyLaws {
 
     fun parse(json: String): List<PrivacyLaw> = Gson().fromJson(json, listType)
 
-    private val EEA = setOf(
+    val EEA = setOf(
         "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT",
         "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO",
     )

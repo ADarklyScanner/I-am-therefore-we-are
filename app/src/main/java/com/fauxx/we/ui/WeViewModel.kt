@@ -11,9 +11,13 @@ import com.fauxx.data.db.ActionLogDao
 import com.fauxx.data.querybank.CategoryPool
 import com.fauxx.targeting.layer2.ProfileSnapshotDao
 import com.fauxx.ui.InstalledApps
+import com.fauxx.we.apps.AppScanRepository
+import com.fauxx.we.apps.AppScanState
 import com.fauxx.we.group.GroupModeRepository
 import com.fauxx.we.group.GroupState
 import com.fauxx.we.letters.Broker
+import com.fauxx.we.letters.Company
+import com.fauxx.we.letters.CompanyRepository
 import com.fauxx.we.letters.LettersRepository
 import com.fauxx.we.letters.MemberDetails
 import com.fauxx.we.letters.PrivacyLaw
@@ -24,6 +28,9 @@ import com.fauxx.we.links.LinkRulesRepository
 import com.fauxx.we.scoreboard.PlatformScore
 import com.fauxx.we.scoreboard.Scoreboard
 import com.fauxx.we.setup.SetupItem
+import com.fauxx.we.shadow.ReportingCompany
+import com.fauxx.we.shadow.ReportingList
+import com.fauxx.we.shadow.ShadowFiles
 import com.fauxx.we.setup.SetupItems
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -39,6 +46,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+
+data class ShadowRow(val company: ReportingCompany, val askedAt: Long?)
 
 data class SetupRow(val item: SetupItem, val done: Boolean, val autoDetected: Boolean)
 
@@ -60,6 +69,8 @@ class WeViewModel @Inject constructor(
     private val actionLogDao: ActionLogDao,
     private val profileSnapshotDao: ProfileSnapshotDao,
     private val linkRules: LinkRulesRepository,
+    private val companies: CompanyRepository,
+    private val appScan: AppScanRepository,
 ) : ViewModel() {
 
     private val setupDoneKey = stringSetPreferencesKey("we_setup_done")
@@ -143,6 +154,53 @@ class WeViewModel @Inject constructor(
     fun saveMember(details: MemberDetails) = viewModelScope.launch { letters.saveMember(details) }
 
     fun setRegion(id: String) = viewModelScope.launch { letters.saveRegion(id) }
+
+    // ------------------------------------------------------------ App scan
+
+    val appScanState: StateFlow<AppScanState> = appScan.state
+
+    fun scanApps() = viewModelScope.launch { appScan.scan() }
+
+    // ------------------------------------------------------------ Shadow files
+
+    private val shadowKey = stringSetPreferencesKey("we_shadow_asked")
+
+    val shadowList: ReportingList by lazy {
+        ShadowFiles.parse(context.assets.open("reporting_companies.json").bufferedReader().use { it.readText() })
+    }
+
+    val shadow: StateFlow<List<ShadowRow>> = dataStore.data.map { prefs ->
+        val asked = ShadowFiles.decode(prefs[shadowKey].orEmpty())
+        shadowList.companies.map { ShadowRow(it, asked[it.id]) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun markAsked(id: String, asked: Boolean) = viewModelScope.launch {
+        dataStore.edit { prefs ->
+            val map = ShadowFiles.decode(prefs[shadowKey].orEmpty()).toMutableMap()
+            if (asked) map[id] = System.currentTimeMillis() else map.remove(id)
+            prefs[shadowKey] = ShadowFiles.encode(map)
+        }
+    }
+
+    // ------------------------------------------------------------ Company lookup
+
+    val californiaAt: StateFlow<Long?> = companies.californiaAt
+
+    private val _californiaBusy = MutableStateFlow(false)
+    val californiaBusy: StateFlow<Boolean> = _californiaBusy.asStateFlow()
+
+    suspend fun searchCompanies(query: String): List<Company> =
+        if (query.trim().length < 2) emptyList()
+        else companies.directory().search(query, memberLaw.value?.id)
+
+    fun downloadCalifornia(done: (Int?) -> Unit) = viewModelScope.launch {
+        _californiaBusy.value = true
+        val n = companies.downloadCalifornia()
+        _californiaBusy.value = false
+        done(n)
+    }
+
+    fun removeCalifornia() = companies.removeCalifornia()
 
     // ------------------------------------------------------------ Link cleaner
 

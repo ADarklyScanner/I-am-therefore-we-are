@@ -687,4 +687,5 @@
     <string name="clean_link_copied">Link copied</string>
     <string name="clean_link_download_failed">Couldn\'t download the list. Check your connection and try again.</string>
     <string name="clean_link_downloaded">ClearURLs list downloaded</string>
+    <string name="we_brokers_downloaded">California registry downloaded: %d brokers</string>
 </resources>

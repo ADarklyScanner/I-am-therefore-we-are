@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,6 +34,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,14 +54,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.fauxx.data.querybank.CategoryPool
 import com.fauxx.ui.components.ScreenHeader
+import com.fauxx.we.apps.AppScanState
+import com.fauxx.we.apps.SdkSignatures
 import com.fauxx.we.group.GroupThemes
 import com.fauxx.we.letters.Broker
+import com.fauxx.we.letters.Company
 import com.fauxx.we.letters.LetterStatus
 import com.fauxx.we.letters.MemberDetails
 import com.fauxx.we.letters.OptOutLetters
 import com.fauxx.we.letters.PrivacyLaw
 import com.fauxx.we.links.LinkCleaner
 import com.fauxx.we.setup.SetupSection
+import com.fauxx.we.shadow.ShadowFiles
 import com.fauxx.R
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -84,8 +90,13 @@ fun WeScreen(
     val now by viewModel.now.collectAsState()
     val memberLaw by viewModel.memberLaw.collectAsState()
     val linkListAt by viewModel.linkListDownloadedAt.collectAsState()
+    val californiaAt by viewModel.californiaAt.collectAsState()
+    val californiaBusy by viewModel.californiaBusy.collectAsState()
     val linkListBusy by viewModel.linkListBusy.collectAsState()
     var openSections by rememberSaveable { mutableStateOf(setOf<SetupSection>()) }
+    var openShadow by rememberSaveable { mutableStateOf(setOf<String>()) }
+    val shadow by viewModel.shadow.collectAsState()
+    val appScan by viewModel.appScanState.collectAsState()
 
     LazyColumn(
         modifier = Modifier
@@ -136,6 +147,24 @@ fun WeScreen(
             }
         }
 
+        item { SectionTitle("Apps with tracking code") }
+        item { AppScanCard(appScan, viewModel::scanApps) }
+
+        item { SectionTitle("Files kept on you") }
+        item { ShadowIntro(viewModel.shadowList.sourceName, viewModel.shadowList.source, viewModel.shadowList.asOf, shadow, now) }
+        for ((category, rows) in shadow.groupBy { it.company.category }) {
+            item(key = "shadow-$category") {
+                ShadowCategoryHeader(category, rows, now, expanded = category in openShadow) {
+                    openShadow = if (category in openShadow) openShadow - category else openShadow + category
+                }
+            }
+            if (category in openShadow) {
+                items(rows, key = { "shadow-" + it.company.id }) { row ->
+                    ShadowCard(row, now) { viewModel.markAsked(row.company.id, it) }
+                }
+            }
+        }
+
         item { SectionTitle("Scoreboard") }
         item { ScoreboardCard(scoreboard, onOpenTargeting) }
 
@@ -153,7 +182,17 @@ fun WeScreen(
                 onRemove = { viewModel.removeBroker(broker.id) },
             )
         }
-        item { AddBrokerCard(enabled = memberLaw != null, onAdd = viewModel::addBroker) }
+        item {
+            AddBrokerCard(
+                enabled = memberLaw != null,
+                onAdd = viewModel::addBroker,
+                search = viewModel::searchCompanies,
+                californiaAt = californiaAt,
+                californiaBusy = californiaBusy,
+                onDownloadCalifornia = viewModel::downloadCalifornia,
+                onRemoveCalifornia = viewModel::removeCalifornia,
+            )
+        }
         item { Spacer(Modifier.height(24.dp)) }
     }
 }
@@ -271,6 +310,113 @@ private fun SetupSectionHeader(section: SetupSection, rows: List<SetupRow>, expa
             if (expanded) section.blurb?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             Text(if (expanded) "Hide" else "Show", style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- App scan
+
+@Composable
+private fun AppScanCard(state: AppScanState, onScan: () -> Unit) {
+    val context = LocalContext.current
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Looks inside your apps for ad and data code known to pass on location or driving data: "
+                + SdkSignatures.ALL.joinToString { it.name } + ". Reads the code only; nothing is sent.",
+                style = MaterialTheme.typography.bodySmall)
+            when {
+                state.running -> Text("Scanning ${state.done} of ${state.total} apps...")
+                state.finishedAt != null -> Text(
+                    if (state.flagged.isEmpty()) "None found in ${state.total} apps."
+                    else "${state.flagged.size} of ${state.total} apps have some.",
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Button(onClick = onScan, enabled = !state.running) {
+                Text(if (state.finishedAt == null) "Scan my apps" else "Scan again")
+            }
+            for (app in state.flagged) {
+                HorizontalDivider()
+                Text(app.label, fontWeight = FontWeight.SemiBold)
+                for (sdk in app.found) {
+                    Text("${sdk.name}: ${sdk.why}", style = MaterialTheme.typography.bodySmall)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = {
+                        runCatching {
+                            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:${app.packageName}")))
+                        }
+                    }) { Text("App info") }
+                    TextButton(onClick = { context.open(app.found.first().source) }) { Text("Why") }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Shadow files
+
+@Composable
+private fun ShadowIntro(sourceName: String, source: String, asOf: String, rows: List<ShadowRow>, now: Long) {
+    val context = LocalContext.current
+    val asked = rows.count { it.askedAt != null }
+    val due = rows.count { it.askedAt != null && ShadowFiles.isDue(it.askedAt, now) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Besides your credit report, these US companies keep files on renters, workers, bank customers, drivers and more. You can get each file free once a year, and some take a freeze or an opt-out.",
+                style = MaterialTheme.typography.bodySmall)
+            Text("Asked $asked of ${rows.size}" + if (due > 0) ". $due can be asked again." else "",
+                fontWeight = FontWeight.SemiBold)
+            TextButton(onClick = { context.open(source) }) { Text("$sourceName ($asOf)") }
+        }
+    }
+}
+
+@Composable
+private fun ShadowCategoryHeader(category: String, rows: List<ShadowRow>, now: Long, expanded: Boolean, onToggle: () -> Unit) {
+    val asked = rows.count { it.askedAt != null && !ShadowFiles.isDue(it.askedAt, now) }
+    Card(Modifier.fillMaxWidth().clickable(onClick = onToggle)) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(category, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text("$asked of ${rows.size}", style = MaterialTheme.typography.labelMedium)
+            Spacer(Modifier.padding(start = 8.dp))
+            Text(if (expanded) "Hide" else "Show", style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+@Composable
+private fun ShadowCard(row: ShadowRow, now: Long, onAsked: (Boolean) -> Unit) {
+    val context = LocalContext.current
+    val c = row.company
+    val asked = row.askedAt
+    Card(Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.Top) {
+            Checkbox(checked = asked != null && !ShadowFiles.isDue(asked, now), onCheckedChange = onAsked)
+            Column(Modifier.weight(1f).padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(c.name, fontWeight = FontWeight.SemiBold)
+                c.phone?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                c.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                if (c.freezeOrOptOut) Text("The CFPB list mentions a freeze or opt-out here.",
+                    style = MaterialTheme.typography.bodySmall)
+                when {
+                    asked == null -> {}
+                    ShadowFiles.isDue(asked, now) -> Text("Last asked ${fmtDate(asked)}. You can ask again.",
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    else -> Text("Asked ${fmtDate(asked)}. Free again from ${fmtDate(ShadowFiles.dueAt(asked))}.",
+                        style = MaterialTheme.typography.labelSmall)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = { context.open(c.website) }) { Text("Website") }
+                    c.dialNumber?.let { n ->
+                        TextButton(onClick = {
+                            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$n")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }) { Text("Call") }
+                    }
+                }
+            }
         }
     }
 }
@@ -563,19 +709,48 @@ private fun copy(context: Context, label: String, text: String) {
 }
 
 @Composable
-private fun AddBrokerCard(enabled: Boolean, onAdd: (String, String, String) -> Unit) {
+private fun AddBrokerCard(
+    enabled: Boolean,
+    onAdd: (String, String, String) -> Unit,
+    search: suspend (String) -> List<Company>,
+    californiaAt: Long?,
+    californiaBusy: Boolean,
+    onDownloadCalifornia: ((Int?) -> Unit) -> Unit,
+    onRemoveCalifornia: () -> Unit,
+) {
+    val context = LocalContext.current
     var name by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var site by rememberSaveable { mutableStateOf("") }
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    var matches by remember { mutableStateOf(emptyList<Company>()) }
+    LaunchedEffect(name, picked, californiaAt) {
+        matches = if (picked == null) search(name) else emptyList()
+    }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Add a company", fontWeight = FontWeight.SemiBold)
             Text(
-                if (enabled) "Use the request address from the company's privacy policy." else "Pick where you live first.",
+                if (enabled) "Type a name to look it up, or enter the request address from the company's privacy policy."
+                else "Pick where you live first.",
                 style = MaterialTheme.typography.bodySmall,
             )
-            OutlinedTextField(name, { name = it }, label = { Text("Company") }, singleLine = true,
+            OutlinedTextField(name, { name = it; picked = null }, label = { Text("Company") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth())
+            for (c in matches) {
+                Column(
+                    Modifier.fillMaxWidth().clickable {
+                        name = c.name; email = c.email; site = ""; picked = c.source
+                    }.padding(vertical = 4.dp)
+                ) {
+                    Text(c.name, style = MaterialTheme.typography.bodyMedium)
+                    Text("${c.email} · ${c.source}", style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            picked?.let {
+                Text("Contact from $it. Check it against the company's privacy policy if you can.",
+                    style = MaterialTheme.typography.labelSmall)
+            }
             OutlinedTextField(email, { email = it }, label = { Text("Request email") }, singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth())
@@ -583,9 +758,31 @@ private fun AddBrokerCard(enabled: Boolean, onAdd: (String, String, String) -> U
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                 modifier = Modifier.fillMaxWidth())
             Button(
-                onClick = { onAdd(name, email, site); name = ""; email = ""; site = "" },
+                onClick = { onAdd(name, email, site); name = ""; email = ""; site = ""; picked = null },
                 enabled = enabled && name.isNotBlank() && (email.isNotBlank() || site.isNotBlank()),
             ) { Text("Add") }
+            HorizontalDivider()
+            val done: (Int?) -> Unit = { n ->
+                val msg = if (n != null) context.getString(R.string.we_brokers_downloaded, n)
+                else context.getString(R.string.clean_link_download_failed)
+                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+            }
+            if (californiaAt == null) {
+                Text("The lookup has about 1,800 companies from Datenanfragen, mostly in Europe. California's data broker registry adds the US brokers.",
+                    style = MaterialTheme.typography.bodySmall)
+                OutlinedButton(enabled = !californiaBusy, onClick = { onDownloadCalifornia(done) }) {
+                    Text(if (californiaBusy) "Downloading..." else "Get California's broker list")
+                }
+            } else {
+                Text("Includes California's data broker registry from ${fmtDate(californiaAt)}.",
+                    style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(enabled = !californiaBusy, onClick = { onDownloadCalifornia(done) }) {
+                        Text(if (californiaBusy) "Downloading..." else "Update")
+                    }
+                    TextButton(onClick = onRemoveCalifornia) { Text("Remove") }
+                }
+            }
         }
     }
 }

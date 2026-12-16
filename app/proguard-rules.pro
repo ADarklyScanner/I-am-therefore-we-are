@@ -57,4 +57,6 @@
 # I am therefore we are: opt-out letters are stored as Gson JSON
 -keep class com.fauxx.we.letters.Broker { *; }
 -keep class com.fauxx.we.letters.PrivacyLaw { *; }
+-keep class com.fauxx.we.shadow.ReportingCompany { *; }
+-keep class com.fauxx.we.shadow.ReportingList { *; }
 -keep enum com.fauxx.we.letters.PrivacyRight { *; }
