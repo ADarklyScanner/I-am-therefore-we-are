@@ -345,13 +345,13 @@ private fun sendLetter(context: Context, broker: Broker, member: MemberDetails) 
         if (opened) return
     }
     copy(context, "Opt-out letter", body)
-    Toast.makeText(context, "Letter copied. Paste it into their request form.", Toast.LENGTH_LONG).show()
+    Toast.makeText(context, context.getString(com.fauxx.R.string.we_letter_copied), Toast.LENGTH_LONG).show()
     broker.requestWebsite?.let { context.open(it) }
 }
 
 private fun copyComplaint(context: Context, broker: Broker, member: MemberDetails) {
     copy(context, "AG complaint", NevadaOptOut.complaint(broker, member))
-    Toast.makeText(context, "Complaint copied", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(com.fauxx.R.string.we_complaint_copied), Toast.LENGTH_SHORT).show()
 }
 
 private fun copy(context: Context, label: String, text: String) {

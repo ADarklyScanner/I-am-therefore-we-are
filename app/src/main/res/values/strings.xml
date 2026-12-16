@@ -211,6 +211,8 @@
     <string name="nav_modules">Modules</string>
     <string name="nav_log">Log</string>
     <string name="nav_settings">Settings</string>
+    <string name="we_letter_copied">Letter copied. Paste it into their request form.</string>
+    <string name="we_complaint_copied">Complaint copied</string>
     <string name="nav_we">We</string>
     <string name="nav_onboarding">Onboarding</string>
     <string name="nav_back_content_desc">Back</string>

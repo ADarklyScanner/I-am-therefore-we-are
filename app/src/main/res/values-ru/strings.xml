@@ -160,6 +160,8 @@
     <string name="nav_modules">Модули</string>
     <string name="nav_log">Журнал</string>
     <string name="nav_settings">Настройки</string>
+    <string name="we_letter_copied">Письмо скопировано. Вставьте его в их форму запроса.</string>
+    <string name="we_complaint_copied">Жалоба скопирована</string>
     <string name="nav_we">Мы</string>
     <!-- LLM-DRAFTED 2026-05-23, PENDING NATIVE-SPEAKER REVIEW -->
     <string name="help_menu_help">Помощь</string>

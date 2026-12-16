@@ -95,7 +95,7 @@ class NotificationLanguageTest {
                 System.currentTimeMillis() < deadline
             ) Thread.sleep(20)
             val posted = shadow.getNotification(SyncForegroundService.NOTIFICATION_ID)
-            assertEquals("Synchronisation LAN de Fauxx", posted?.title())
+            assertEquals("Synchronisation LAN de I am therefore we are", posted?.title())
             assertEquals(listOf("Arrêter"), posted?.actionTitles())
         } finally {
             SyncForegroundService.setRunningForTest(false)
@@ -107,7 +107,7 @@ class NotificationLanguageTest {
     fun `the LAN sync notification`() {
         val notification = syncNotification(app, null, anyIntent)
 
-        assertEquals("Sincronización LAN de Fauxx", notification.title())
+        assertEquals("Sincronización LAN de I am therefore we are", notification.title())
         assertEquals("Visible en esta red para sincronizar personas señuelo", notification.text())
         assertEquals(listOf("Detener"), notification.actionTitles())
     }

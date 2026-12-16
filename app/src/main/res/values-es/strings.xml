@@ -216,6 +216,8 @@
     <string name="nav_modules">Módulos</string>
     <string name="nav_log">Registro</string>
     <string name="nav_settings">Ajustes</string>
+    <string name="we_letter_copied">Carta copiada. Pégala en su formulario de solicitud.</string>
+    <string name="we_complaint_copied">Queja copiada</string>
     <string name="nav_we">Nosotros</string>
     <string name="nav_onboarding">Bienvenida</string>
     <string name="nav_back_content_desc">Atrás</string>

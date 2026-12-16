@@ -45,7 +45,7 @@ class E2eRun2StringsTest {
         val english = string("values", "settings_resume_on_boot_description")
         assertFalse(english, english.contains("so a tap is required"))
         assertTrue(english, english.contains("resumes by itself"))
-        for (dir in dirs) assertTrue(dir, string(dir, "settings_resume_on_boot_description").contains("Fauxx"))
+        for (dir in dirs) assertTrue(dir, string(dir, "settings_resume_on_boot_description").contains("I am therefore we are"))
     }
 
     @Test

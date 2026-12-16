@@ -216,6 +216,8 @@
     <string name="nav_modules">Modules</string>
     <string name="nav_log">Journal</string>
     <string name="nav_settings">Paramètres</string>
+    <string name="we_letter_copied">Lettre copiée. Collez-la dans leur formulaire de demande.</string>
+    <string name="we_complaint_copied">Plainte copiée</string>
     <string name="nav_we">Nous</string>
     <string name="nav_onboarding">Bienvenue</string>
     <string name="nav_back_content_desc">Retour</string>
