@@ -70,6 +70,11 @@ import com.fauxx.R
 import com.fauxx.we.cart.SameCart
 import com.fauxx.we.meta.OffMetaActivity
 import com.fauxx.we.noise.NoiseCheck
+import com.fauxx.we.gpc.GpcCase
+import com.fauxx.we.gpc.GpcCases
+import com.fauxx.we.gpc.GpcStatus
+import com.fauxx.we.settlements.MatchReason
+import com.fauxx.we.settlements.SettlementMatch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.launch
@@ -106,6 +111,8 @@ fun WeScreen(
     val metaSenders by viewModel.metaSenders.collectAsState()
     val metaBusy by viewModel.metaBusy.collectAsState()
     val cart by viewModel.cart.collectAsState()
+    val settlements by viewModel.settlements.collectAsState()
+    val gpcCases by viewModel.gpcCases.collectAsState()
 
     LazyColumn(
         modifier = Modifier
@@ -181,6 +188,24 @@ fun WeScreen(
                     ShadowCard(row, now) { viewModel.markAsked(row.company.id, it) }
                 }
             }
+        }
+
+        item { SectionTitle("Settlements you may be owed") }
+        item { SettlementsCard(settlements, viewModel.settlementList.checked) }
+
+        item { SectionTitle("Sites ignoring Global Privacy Control") }
+        item {
+            GpcCard(
+                cases = gpcCases,
+                law = memberLaw,
+                member = member,
+                now = now,
+                onAdd = viewModel::addGpc,
+                onSent = viewModel::markGpcSent,
+                onFixed = viewModel::markGpcFixed,
+                onComplained = viewModel::markGpcComplained,
+                onRemove = viewModel::removeGpc,
+            )
         }
 
         item { SectionTitle("Scoreboard") }
@@ -961,4 +986,162 @@ private fun SameCartCard(
             OutlinedButton(onClick = { onPasted(pasted) }) { Text("Compare") }
         }
     }
+}
+
+// ---------------------------------------------------------------- Settlements
+
+@Composable
+private fun SettlementsCard(rows: List<SettlementMatch>, checked: String) {
+    val context = LocalContext.current
+    var showOthers by rememberSaveable { mutableStateOf(false) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Privacy settlements open now, matched on this phone against your apps and the location in Opt-out letters. " +
+                "Only you can file, on the official site. List checked $checked; expired ones drop off by themselves.",
+                style = MaterialTheme.typography.bodySmall)
+            val likely = rows.filter { it.likely }
+            val others = rows.filterNot { it.likely }
+            if (likely.isEmpty()) Text("Nothing on the list matches what this phone knows about you.", fontWeight = FontWeight.SemiBold)
+            for (m in likely) SettlementRow(m, context)
+            if (others.isNotEmpty()) {
+                TextButton(onClick = { showOthers = !showOthers }) {
+                    Text(if (showOthers) "Hide the rest" else "Show ${others.size} more open settlements")
+                }
+                if (showOthers) for (m in others) SettlementRow(m, context)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettlementRow(m: SettlementMatch, context: Context) {
+    val s = m.settlement
+    HorizontalDivider()
+    Text(s.name, fontWeight = FontWeight.SemiBold)
+    if (m.likely) {
+        val why = m.reasons.joinToString("; ") {
+            when (it) {
+                MatchReason.APP_INSTALLED -> "the app is on this phone"
+                MatchReason.STATE -> "you live in a covered state"
+                MatchReason.ANDROID -> "you use Android in the US"
+            }
+        }
+        Text("May fit you: $why.", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+    }
+    Text("Who: ${s.qualifies}", style = MaterialTheme.typography.bodySmall)
+    Text("Pays: ${s.payout}", style = MaterialTheme.typography.bodySmall)
+    val days = m.daysLeft
+    Text(
+        when {
+            s.deadline == null -> if (s.claimForm == false) "No claim form needed." else "No deadline set yet."
+            days != null && days <= 0 -> "Last day to claim is today."
+            else -> "Claim by ${s.deadline} ($days days left)."
+        },
+        fontWeight = FontWeight.SemiBold,
+        style = MaterialTheme.typography.bodySmall,
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        TextButton(onClick = { context.open(s.officialUrl) }) { Text("Official site") }
+        TextButton(onClick = { context.open(s.sourceUrl) }) { Text("Source") }
+    }
+}
+
+// ---------------------------------------------------------------- Warn, then complain
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun GpcCard(
+    cases: List<GpcCase>,
+    law: PrivacyLaw?,
+    member: MemberDetails,
+    now: Long,
+    onAdd: (String, String, String) -> Unit,
+    onSent: (String) -> Unit,
+    onFixed: (String, Boolean) -> Unit,
+    onComplained: (String) -> Unit,
+    onRemove: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    var site by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var seen by rememberSaveable { mutableStateOf("") }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Flag a site that ignores Global Privacy Control. Send it a polite notice first; if nothing changes in " +
+                "${GpcCases.WAIT_DAYS} days, the complaint to your state is ready.", style = MaterialTheme.typography.bodySmall)
+            if (law == null || !GpcCases.covers(law)) {
+                Text(if (law == null) "Pick where you live in Opt-out letters first."
+                    else "${law.region} has no law that makes sites honor GPC, so there's no complaint to send. " +
+                        "Twelve states do: California, Colorado, Connecticut, Delaware, Maryland, Minnesota, Montana, " +
+                        "Nebraska, New Hampshire, New Jersey, Oregon and Texas.",
+                    style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = { context.open(GpcCases.SOURCE) }) { Text("Source") }
+                return@Column
+            }
+            GpcCases.LAWS[law.id]?.let {
+                Text("${law.region} has required this since $it.", style = MaterialTheme.typography.bodySmall)
+            }
+            for (c in cases) {
+                HorizontalDivider()
+                val st = GpcCases.status(c, now)
+                Text(c.site, fontWeight = FontWeight.SemiBold)
+                Text(when (st) {
+                    GpcStatus.NOT_SENT -> "Notice not sent yet."
+                    GpcStatus.WAITING -> "Notice sent. ${GpcCases.daysLeft(c, now)} days left for them to fix it."
+                    GpcStatus.COMPLAIN -> "${GpcCases.WAIT_DAYS} days have passed. The complaint is ready."
+                    GpcStatus.COMPLAINED -> "Complaint sent."
+                    GpcStatus.FIXED -> "Fixed."
+                }, style = MaterialTheme.typography.bodySmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    when (st) {
+                        GpcStatus.NOT_SENT -> {
+                            Button(onClick = { sendGpcNotice(context, c, member, law); onSent(c.id) }) { Text("Send notice") }
+                        }
+                        GpcStatus.WAITING -> {
+                            TextButton(onClick = { sendGpcNotice(context, c, member, law) }) { Text("Notice again") }
+                        }
+                        GpcStatus.COMPLAIN -> {
+                            Button(onClick = {
+                                copyComplaint(context, GpcCases.complaint(c, member, law))
+                                law.complaintUrl?.let { context.open(it) }
+                                onComplained(c.id)
+                            }) { Text("Copy complaint and open form") }
+                        }
+                        else -> {}
+                    }
+                    if (st != GpcStatus.FIXED) TextButton(onClick = { onFixed(c.id, true) }) { Text("They fixed it") }
+                    else TextButton(onClick = { onFixed(c.id, false) }) { Text("Not fixed after all") }
+                    TextButton(onClick = { onRemove(c.id) }) { Text("Remove") }
+                }
+                if (st == GpcStatus.COMPLAIN) {
+                    Text("The complaint is a draft for the ${law.enforcer.orEmpty().removePrefix("your ")}. Filing it is up to you.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            HorizontalDivider()
+            Text("Check GPC is on first: the GPC site says whether your browser is sending it.", style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = { context.open(GpcCases.TEST_URL) }) { Text("Test my browser") }
+            OutlinedTextField(site, { site = it }, label = { Text("Site (example.com)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(email, { email = it }, label = { Text("Their privacy email (from their privacy policy)") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(seen, { seen = it }, label = { Text("What you saw") }, modifier = Modifier.fillMaxWidth(), maxLines = 4,
+                supportingText = { Text("For example: their privacy choices page still shows me opted in to sale and sharing.") })
+            Button(enabled = site.isNotBlank() && seen.isNotBlank(), onClick = {
+                onAdd(site, email, seen); site = ""; email = ""; seen = ""
+            }) { Text("Flag this site") }
+        }
+    }
+}
+
+private fun sendGpcNotice(context: Context, c: GpcCase, member: MemberDetails, law: PrivacyLaw) {
+    val body = GpcCases.notice(c, member, law)
+    val subject = GpcCases.subject(c)
+    val email = c.email
+    if (email != null) {
+        val uri = Uri.parse("mailto:" + Uri.encode(email) + "?subject=" + Uri.encode(subject) + "&body=" + Uri.encode(body))
+        val intent = Intent(Intent.ACTION_SENDTO, uri).putExtra(Intent.EXTRA_SUBJECT, subject).putExtra(Intent.EXTRA_TEXT, body)
+        if (runCatching { context.startActivity(intent) }.isSuccess) return
+    }
+    copy(context, "GPC notice", body)
+    Toast.makeText(context, context.getString(R.string.we_copied), Toast.LENGTH_SHORT).show()
 }

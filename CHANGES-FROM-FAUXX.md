@@ -41,4 +41,6 @@ Kotlin package (`com.fauxx`) is unchanged so upstream fixes merge cleanly.
     Data: `app/src/main/assets/privacy_laws.json`; table: `docs/PRIVACY-LAWS.md`.  - **Noise check** (`we/noise`): five checks on the last 7 days of the action log, done on the phone.
   - **Same Cart price test** (`we/cart`): a weekly shared grocery list from the group phrase, and one-line price codes to compare.
   - **Who feeds Meta** (`we/meta`): reads the off-Meta activity file from a Facebook download zip or JSON and keeps company names and event counts.
+  - **Settlement matcher** (`we/settlements`, `assets/settlements.json`): a checked list of open privacy settlements, matched by installed app, state and Android use.
+  - **Warn, then complain** (`we/gpc`): GPC notices and, after 30 days, complaint drafts for the 12 states that require honoring GPC.
 

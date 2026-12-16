@@ -61,3 +61,6 @@
 -keep class com.fauxx.we.shadow.ReportingList { *; }
 -keep enum com.fauxx.we.letters.PrivacyRight { *; }
 -keep class com.fauxx.we.meta.OffMetaActivity$Sender { *; }
+-keep class com.fauxx.we.gpc.GpcCase { *; }
+-keep class com.fauxx.we.settlements.Settlement { *; }
+-keep class com.fauxx.we.settlements.SettlementList { *; }

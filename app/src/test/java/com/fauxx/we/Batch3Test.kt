@@ -44,7 +44,7 @@ class Batch3Test {
         for (day in 0 until 7) {
             for (session in 0 until 6) {
                 val start = day * 24 * hour + (9 + session * 2) * hour + rnd.nextLong(0, hour)
-                val cat = if (rnd.nextInt(10) < 6) "COOKING" else listOf("TRAVEL", "SPORTS", "MUSIC")[rnd.nextInt(3)]
+                val cat = if (session % 3 != 2) "COOKING" else listOf("TRAVEL", "SPORTS", "MUSIC")[day % 3]
                 var t = start
                 repeat(3 + rnd.nextInt(4)) {
                     actions += NoiseCheck.Action(t, cat, "search ${n++}")

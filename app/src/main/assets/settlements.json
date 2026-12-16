@@ -1,0 +1,71 @@
+{
+  "checked": "2026-12-16",
+  "settlements": [
+    {
+      "id": "goodrx",
+      "name": "GoodRx privacy settlement ($32 million)",
+      "qualifies": "You used any GoodRx website, app or service (including GoodRx Gold, HeyDoctor or GoodRx Care) in the US before April 20, 2024.",
+      "states": [],
+      "packages": ["com.goodrx"],
+      "deadline": "2026-12-29",
+      "claimForm": true,
+      "payout": "An equal share of the fund. No proof needed.",
+      "officialUrl": "https://goodrxprivacysettlement.com/",
+      "sourceUrl": "https://openclassactions.com/settlements/privacy/goodrx-privacy-class-action-settlement.php",
+      "note": "Doe v. GoodRx Holdings, No. 4:23-cv-00501."
+    },
+    {
+      "id": "spokeo",
+      "name": "Spokeo people-search settlement ($10 million)",
+      "qualifies": "You have or had an address in Alabama, California, Illinois, Indiana, Louisiana, Nevada, Ohio, South Dakota or Washington, and someone viewed your Spokeo teaser profile (your name and home address) just before buying a Spokeo subscription. The window runs to July 10, 2026 and starts on a different date in each state.",
+      "states": ["AL", "CA", "IL", "IN", "LA", "NV", "OH", "SD", "WA"],
+      "packages": [],
+      "deadline": "2027-02-01",
+      "claimForm": true,
+      "payout": "Estimated by state, paid in installments over three years: Ohio $499 to $748, California $135 to $202, Alabama $123 to $184, Illinois $37 to $56, Washington $22 to $33, South Dakota $17 to $26, Nevada $10 to $14, Indiana and Louisiana $8 to $12.",
+      "officialUrl": "https://www.namesearchclassaction.com/",
+      "sourceUrl": "https://www.claimdepot.com/settlements/name-search-class-action",
+      "note": "Kellman v. Spokeo, No. 3:21-cv-08976."
+    },
+    {
+      "id": "upgrade",
+      "name": "Upgrade website and app tracking settlement ($5.25 million)",
+      "qualifies": "You created an account and submitted an application through Upgrade's website or app between February 1, 2024 and October 30, 2026.",
+      "states": [],
+      "packages": [],
+      "deadline": "2027-01-22",
+      "claimForm": true,
+      "payout": "Up to $15.",
+      "officialUrl": "https://upgradewebsitesettlement.com/",
+      "sourceUrl": "https://www.claimdepot.com/settlements/upgrade-website-settlement",
+      "note": "Fisher v. Upgrade, No. 26CA002450AX."
+    },
+    {
+      "id": "colibri",
+      "name": "Colibri video privacy settlement ($4.3 million)",
+      "qualifies": "You bought or subscribed to video courses between October 25, 2022 and June 4, 2026 from McKissock, Colibri Real Estate, Elite Learning, Home CEU Connection or Fitzgerald Health Education Associates.",
+      "states": [],
+      "packages": [],
+      "deadline": "2027-03-12",
+      "claimForm": true,
+      "payout": "Estimated $51 to $102. Claims are online only and need the login ID and PIN from your notice.",
+      "officialUrl": "https://cgvppaclassactionsettlement.com/",
+      "sourceUrl": "https://www.claimdepot.com/settlements/cg-vppa-class-action-settlement",
+      "note": ""
+    },
+    {
+      "id": "google-cellular",
+      "name": "Google Android cellular data settlement ($135 million)",
+      "qualifies": "You live in the US and used an Android phone or tablet on a cellular network at any time since November 12, 2017. People in the separate Csupo v. Google case (California) are left out.",
+      "states": [],
+      "packages": [],
+      "android": true,
+      "deadline": null,
+      "claimForm": false,
+      "payout": "Up to $100. No claim form: if you got a notice, you can pick how to be paid with the notice ID and code on it. Payments wait until appeals filed in September 2026 are settled.",
+      "officialUrl": "https://www.federalcellularclassaction.com/",
+      "sourceUrl": "https://www.claimdepot.com/settlements/federal-cellular-class-action",
+      "note": "Taylor v. Google, No. 5:20-cv-07956."
+    }
+  ]
+}

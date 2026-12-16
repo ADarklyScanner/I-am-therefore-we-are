@@ -36,6 +36,10 @@ import com.fauxx.we.cart.SameCart
 import com.fauxx.we.group.GroupThemes
 import com.fauxx.we.meta.OffMetaActivity
 import com.fauxx.we.noise.NoiseCheck
+import com.fauxx.we.gpc.GpcCase
+import com.fauxx.we.settlements.SettlementList
+import com.fauxx.we.settlements.SettlementMatch
+import com.fauxx.we.settlements.Settlements
 import android.net.Uri
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.gson.Gson
@@ -355,4 +359,47 @@ class WeViewModel @Inject constructor(
     }
 
     fun savePastedCodes(text: String) = viewModelScope.launch { dataStore.edit { it[cartPastedKey] = text.take(20_000) } }
+
+    // ------------------------------------------------------------ Settlements
+
+    val settlementList: SettlementList by lazy {
+        Settlements.parse(context.assets.open("settlements.json").bufferedReader().use { it.readText() })
+    }
+
+    val settlements: StateFlow<List<SettlementMatch>> = combine(member, now) { m, t ->
+        Settlements.match(settlementList, m.regionId, { installed.isInstalled(it) }, t)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // ------------------------------------------------------------ Warn, then complain (GPC)
+
+    private val gpcKey = stringPreferencesKey("we_gpc_cases")
+    private val gpcListType = object : TypeToken<List<GpcCase>>() {}.type
+
+    val gpcCases: StateFlow<List<GpcCase>> = dataStore.data.map { prefs ->
+        prefs[gpcKey]?.let { runCatching { gson.fromJson<List<GpcCase>>(it, gpcListType) }.getOrNull() }.orEmpty()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private fun editGpc(change: (List<GpcCase>) -> List<GpcCase>) = viewModelScope.launch {
+        dataStore.edit { prefs ->
+            val cur = prefs[gpcKey]?.let { runCatching { gson.fromJson<List<GpcCase>>(it, gpcListType) }.getOrNull() }.orEmpty()
+            prefs[gpcKey] = gson.toJson(change(cur))
+        }
+    }
+
+    fun addGpc(site: String, email: String, seen: String) = editGpc {
+        it + GpcCase(
+            id = java.util.UUID.randomUUID().toString(),
+            site = site.trim().removePrefix("https://").removePrefix("http://").trimEnd('/'),
+            email = email.trim().ifBlank { null },
+            seen = seen.trim(),
+            flaggedAt = System.currentTimeMillis(),
+        )
+    }
+
+    fun markGpcSent(id: String) = editGpc { l -> l.map { if (it.id == id) it.copy(sentAt = System.currentTimeMillis()) else it } }
+    fun markGpcFixed(id: String, fixed: Boolean) = editGpc { l ->
+        l.map { if (it.id == id) it.copy(fixedAt = if (fixed) System.currentTimeMillis() else null) else it }
+    }
+    fun markGpcComplained(id: String) = editGpc { l -> l.map { if (it.id == id) it.copy(complainedAt = System.currentTimeMillis()) else it } }
+    fun removeGpc(id: String) = editGpc { l -> l.filterNot { it.id == id } }
 }
