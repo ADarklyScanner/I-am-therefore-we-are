@@ -19,6 +19,7 @@ Kotlin package (`com.fauxx`) is unchanged so upstream fixes merge cleanly.
     `TargetingEngine`.
   - **Setup checklist,** including Global Privacy Control, with installed apps ticked automatically.
   - **Scoreboard** comparing each platform's first and latest imported ad profile.
-  - **Nevada opt-out letters** (NRS 603A.345 / 603A.346) with 60 or 90 day deadlines and a
-    drafted Attorney General complaint once a deadline passes. The member sends letters and files
-    complaints themselves.
+  - **Opt-out letters** by where the member lives (20 US states, EU/EEA, UK, Canada, Quebec,
+    Brazil, or a plain request elsewhere), with each law's deadline and a drafted complaint to its
+    regulator once a deadline passes. The member sends letters and files complaints themselves.
+    Data: `app/src/main/assets/privacy_laws.json`; table: `docs/PRIVACY-LAWS.md`.

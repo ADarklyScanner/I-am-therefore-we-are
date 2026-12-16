@@ -23,12 +23,13 @@ class LettersRepository @Inject constructor(
         val BROKERS = stringPreferencesKey("we_brokers_json")
         val NAME = stringPreferencesKey("we_member_name")
         val EMAIL = stringPreferencesKey("we_member_email")
+        val REGION = stringPreferencesKey("we_member_region")
     }
 
     val brokers: Flow<List<Broker>> = dataStore.data.map { decode(it[Keys.BROKERS]) }
 
     val member: Flow<MemberDetails> = dataStore.data.map {
-        MemberDetails(it[Keys.NAME].orEmpty(), it[Keys.EMAIL].orEmpty())
+        MemberDetails(it[Keys.NAME].orEmpty(), it[Keys.EMAIL].orEmpty(), it[Keys.REGION].orEmpty())
     }
 
     suspend fun saveMember(details: MemberDetails) {
@@ -36,6 +37,10 @@ class LettersRepository @Inject constructor(
             it[Keys.NAME] = details.fullName.trim()
             it[Keys.EMAIL] = details.email.trim()
         }
+    }
+
+    suspend fun saveRegion(id: String) {
+        dataStore.edit { it[Keys.REGION] = id }
     }
 
     suspend fun add(broker: Broker) = update { it + broker }

@@ -16,6 +16,9 @@ import com.fauxx.we.group.GroupState
 import com.fauxx.we.letters.Broker
 import com.fauxx.we.letters.LettersRepository
 import com.fauxx.we.letters.MemberDetails
+import com.fauxx.we.letters.PrivacyLaw
+import com.fauxx.we.letters.PrivacyLawRepository
+import com.fauxx.we.letters.PrivacyLaws
 import com.fauxx.we.scoreboard.PlatformScore
 import com.fauxx.we.scoreboard.Scoreboard
 import com.fauxx.we.setup.SetupItem
@@ -49,6 +52,7 @@ class WeViewModel @Inject constructor(
     private val dataStore: DataStore<Preferences>,
     private val group: GroupModeRepository,
     private val letters: LettersRepository,
+    private val laws: PrivacyLawRepository,
     private val actionLogDao: ActionLogDao,
     private val profileSnapshotDao: ProfileSnapshotDao,
 ) : ViewModel() {
@@ -121,7 +125,19 @@ class WeViewModel @Inject constructor(
     val now: StateFlow<Long> = refresh.map { System.currentTimeMillis() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), System.currentTimeMillis())
 
+    val allLaws: List<PrivacyLaw> get() = laws.all
+
+    /** The member's pick, or a guess from the phone's region, or null when it needs a pick. */
+    val memberLaw: StateFlow<PrivacyLaw?> = member.map { m ->
+        val id = m.regionId.ifBlank { PrivacyLaws.guessFromCountry(java.util.Locale.getDefault().country).orEmpty() }
+        if (id.isBlank()) null else laws.byId(id)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun lawFor(broker: Broker): PrivacyLaw = laws.forBroker(broker)
+
     fun saveMember(details: MemberDetails) = viewModelScope.launch { letters.saveMember(details) }
+
+    fun setRegion(id: String) = viewModelScope.launch { letters.saveRegion(id) }
 
     fun addBroker(name: String, email: String, website: String) = viewModelScope.launch {
         letters.add(
@@ -130,6 +146,7 @@ class WeViewModel @Inject constructor(
                 requestEmail = email.trim().ifBlank { null },
                 requestWebsite = website.trim().ifBlank { null }
                     ?.let { if (it.startsWith("http://") || it.startsWith("https://")) it else "https://$it" },
+                lawId = memberLaw.value?.id ?: PrivacyLaws.OTHER,
             )
         )
     }

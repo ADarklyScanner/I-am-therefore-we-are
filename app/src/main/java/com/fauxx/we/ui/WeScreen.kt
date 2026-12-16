@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,6 +28,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,11 +55,12 @@ import com.fauxx.we.group.GroupThemes
 import com.fauxx.we.letters.Broker
 import com.fauxx.we.letters.LetterStatus
 import com.fauxx.we.letters.MemberDetails
-import com.fauxx.we.letters.NevadaOptOut
+import com.fauxx.we.letters.OptOutLetters
+import com.fauxx.we.letters.PrivacyLaw
 import java.text.DateFormat
 import java.util.Date
 
-/** The We tab: group mode, setup checklist, proof scoreboard and Nevada letters. */
+/** The We tab: group mode, setup checklist, proof scoreboard and opt-out letters. */
 @Composable
 fun WeScreen(
     onOpenTargeting: () -> Unit,
@@ -72,6 +76,7 @@ fun WeScreen(
     val brokers by viewModel.brokers.collectAsState()
     val member by viewModel.member.collectAsState()
     val now by viewModel.now.collectAsState()
+    val memberLaw by viewModel.memberLaw.collectAsState()
 
     LazyColumn(
         modifier = Modifier
@@ -101,11 +106,12 @@ fun WeScreen(
         item { SectionTitle("Scoreboard") }
         item { ScoreboardCard(scoreboard, onOpenTargeting) }
 
-        item { SectionTitle("Nevada opt-out letters") }
-        item { MemberCard(member, viewModel::saveMember) }
+        item { SectionTitle("Opt-out letters") }
+        item { MemberCard(member, memberLaw, viewModel.allLaws, viewModel::saveMember, viewModel::setRegion) }
         items(brokers, key = { it.id }) { broker ->
             BrokerCard(
                 broker = broker,
+                law = viewModel.lawFor(broker),
                 member = member,
                 now = now,
                 onSent = { viewModel.markSent(broker.id) },
@@ -114,7 +120,7 @@ fun WeScreen(
                 onRemove = { viewModel.removeBroker(broker.id) },
             )
         }
-        item { AddBrokerCard(onAdd = viewModel::addBroker) }
+        item { AddBrokerCard(enabled = memberLaw != null, onAdd = viewModel::addBroker) }
         item { Spacer(Modifier.height(24.dp)) }
     }
 }
@@ -247,12 +253,39 @@ private fun ScoreboardCard(state: ScoreboardState, onOpenTargeting: () -> Unit) 
 // ---------------------------------------------------------------- Letters
 
 @Composable
-private fun MemberCard(member: MemberDetails, onSave: (MemberDetails) -> Unit) {
+private fun MemberCard(
+    member: MemberDetails,
+    law: PrivacyLaw?,
+    allLaws: List<PrivacyLaw>,
+    onSave: (MemberDetails) -> Unit,
+    onRegion: (String) -> Unit,
+) {
+    val context = LocalContext.current
     var name by rememberSaveable(member.fullName) { mutableStateOf(member.fullName) }
     var email by rememberSaveable(member.email) { mutableStateOf(member.email) }
+    var picking by remember { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Nevada residents can tell companies not to sell their data (NRS 603A). Each company has 60 days to respond. Your details stay on this phone and only go into letters you send.")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (law == null) "Where do you live?" else "Where you live: ${law.region}",
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { picking = true }) { Text(if (law == null) "Pick" else "Change") }
+            }
+            if (law != null) {
+                Text(
+                    if (law.hasLaw) "${law.law}. Companies get ${law.responseText ?: "no set time"} to answer" +
+                        (law.extensionText?.let { ", plus $it if they say so in time." } ?: ".")
+                    else "No privacy law to cite. Letters ask anyway.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                law.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                if (law.toolUrl != null && law.toolLabel != null) {
+                    OutlinedButton(onClick = { context.open(law.toolUrl) }) { Text(law.toolLabel) }
+                }
+            }
             OutlinedTextField(name, { name = it }, label = { Text("Your full name") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth())
             OutlinedTextField(email, { email = it }, label = { Text("Your email") }, singleLine = true,
@@ -260,14 +293,47 @@ private fun MemberCard(member: MemberDetails, onSave: (MemberDetails) -> Unit) {
                 modifier = Modifier.fillMaxWidth())
             val changed = name != member.fullName || email != member.email
             Button(onClick = { onSave(MemberDetails(name, email)) }, enabled = changed) { Text("Save") }
+            Text("Stays on this phone. Only goes into letters you send.", style = MaterialTheme.typography.bodySmall)
         }
     }
+    if (picking) {
+        RegionDialog(allLaws, law?.id, onPick = { onRegion(it); picking = false }, onDismiss = { picking = false })
+    }
+}
+
+@Composable
+private fun RegionDialog(laws: List<PrivacyLaw>, selected: String?, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Where do you live?") },
+        text = {
+            LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                laws.groupBy { it.group }.forEach { (group, inGroup) ->
+                    item(key = "h-$group") {
+                        Text(group, style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+                    }
+                    items(inGroup, key = { it.id }) { law ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable { onPick(law.id) },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = law.id == selected, onClick = { onPick(law.id) })
+                            Text(law.region)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+    )
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun BrokerCard(
     broker: Broker,
+    law: PrivacyLaw,
     member: MemberDetails,
     now: Long,
     onSent: () -> Unit,
@@ -276,18 +342,21 @@ private fun BrokerCard(
     onRemove: () -> Unit,
 ) {
     val context = LocalContext.current
-    val status = NevadaOptOut.status(broker, now)
+    val status = OptOutLetters.status(broker, law, now)
+    val due = OptOutLetters.deadline(broker, law)
     var confirmRemove by remember { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(broker.name, fontWeight = FontWeight.SemiBold)
-            Text(listOfNotNull(broker.requestEmail, broker.requestWebsite).joinToString(" · "),
+            Text(listOfNotNull(broker.requestEmail, broker.requestWebsite, law.region).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall)
             val statusText = when (status) {
                 LetterStatus.NOT_SENT -> "Not sent"
                 LetterStatus.ANSWERED -> "Answered ${broker.answeredAt?.let(::fmtDate).orEmpty()}"
-                LetterStatus.WAITING -> "Sent ${fmtDate(broker.sentAt!!)}. Due ${fmtDate(NevadaOptOut.deadline(broker)!!)} (${NevadaOptOut.daysLeft(broker, now)} days)"
-                LetterStatus.OVERDUE -> "Overdue since ${fmtDate(NevadaOptOut.deadline(broker)!!)}"
+                LetterStatus.WAITING -> "Sent ${fmtDate(broker.sentAt!!)}. " + (due?.let {
+                    "Due ${fmtDate(it)} (${OptOutLetters.daysLeft(broker, law, now)} days)"
+                } ?: "No legal deadline")
+                LetterStatus.OVERDUE -> "Overdue since ${due?.let(::fmtDate).orEmpty()}"
             }
             Text(statusText, color = if (status == LetterStatus.OVERDUE) MaterialTheme.colorScheme.error
                 else MaterialTheme.colorScheme.onSurface)
@@ -295,18 +364,24 @@ private fun BrokerCard(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (status) {
                     LetterStatus.NOT_SENT -> {
-                        Button(onClick = { sendLetter(context, broker, member) }) { Text("Write letter") }
+                        Button(onClick = { sendLetter(context, broker, member, law) }) { Text("Write letter") }
                         OutlinedButton(onClick = onSent) { Text("Mark sent") }
                     }
                     LetterStatus.WAITING -> {
                         OutlinedButton(onClick = { onAnswered(true) }) { Text("They answered") }
-                        OutlinedButton(onClick = { onExtended(!broker.extended) }) {
-                            Text(if (broker.extended) "Undo 30-day extension" else "They asked for 30 more days")
+                        law.extensionText?.let { extra ->
+                            OutlinedButton(onClick = { onExtended(!broker.extended) }) {
+                                Text(if (broker.extended) "Undo extension" else "They asked for $extra more")
+                            }
                         }
                     }
                     LetterStatus.OVERDUE -> {
-                        Button(onClick = { copyComplaint(context, broker, member) }) { Text("Copy AG complaint") }
-                        OutlinedButton(onClick = { context.open(NevadaOptOut.AG_COMPLAINT_PAGE) }) { Text("AG complaints page") }
+                        OptOutLetters.complaint(broker, member, law)?.let { text ->
+                            Button(onClick = { copyComplaint(context, text) }) { Text("Copy complaint") }
+                        }
+                        law.complaintUrl?.let { url ->
+                            OutlinedButton(onClick = { context.open(url) }) { Text("Complaint page") }
+                        }
                         OutlinedButton(onClick = { onAnswered(true) }) { Text("They answered") }
                     }
                     LetterStatus.ANSWERED -> {
@@ -316,7 +391,7 @@ private fun BrokerCard(
                 TextButton(onClick = { confirmRemove = true }) { Text("Remove") }
             }
             if (status == LetterStatus.OVERDUE) {
-                Text("The complaint is a draft. Filing and signing it on the AG's form is up to you.",
+                Text("The complaint is a draft for ${law.enforcer.orEmpty().removePrefix("your ")}. Filing it is up to you.",
                     style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -331,9 +406,9 @@ private fun BrokerCard(
     }
 }
 
-private fun sendLetter(context: Context, broker: Broker, member: MemberDetails) {
-    val body = NevadaOptOut.letter(broker, member)
-    val subject = NevadaOptOut.subject()
+private fun sendLetter(context: Context, broker: Broker, member: MemberDetails, law: PrivacyLaw) {
+    val body = OptOutLetters.letter(broker, member, law)
+    val subject = OptOutLetters.subject(law)
     val email = broker.requestEmail
     if (email != null) {
         val uri = Uri.parse("mailto:" + Uri.encode(email) +
@@ -349,8 +424,8 @@ private fun sendLetter(context: Context, broker: Broker, member: MemberDetails) 
     broker.requestWebsite?.let { context.open(it) }
 }
 
-private fun copyComplaint(context: Context, broker: Broker, member: MemberDetails) {
-    copy(context, "AG complaint", NevadaOptOut.complaint(broker, member))
+private fun copyComplaint(context: Context, text: String) {
+    copy(context, "Complaint", text)
     Toast.makeText(context, context.getString(com.fauxx.R.string.we_complaint_copied), Toast.LENGTH_SHORT).show()
 }
 
@@ -360,14 +435,17 @@ private fun copy(context: Context, label: String, text: String) {
 }
 
 @Composable
-private fun AddBrokerCard(onAdd: (String, String, String) -> Unit) {
+private fun AddBrokerCard(enabled: Boolean, onAdd: (String, String, String) -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var site by rememberSaveable { mutableStateOf("") }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Add a company", fontWeight = FontWeight.SemiBold)
-            Text("Use the request address from the company's privacy policy.", style = MaterialTheme.typography.bodySmall)
+            Text(
+                if (enabled) "Use the request address from the company's privacy policy." else "Pick where you live first.",
+                style = MaterialTheme.typography.bodySmall,
+            )
             OutlinedTextField(name, { name = it }, label = { Text("Company") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth())
             OutlinedTextField(email, { email = it }, label = { Text("Request email") }, singleLine = true,
@@ -378,7 +456,7 @@ private fun AddBrokerCard(onAdd: (String, String, String) -> Unit) {
                 modifier = Modifier.fillMaxWidth())
             Button(
                 onClick = { onAdd(name, email, site); name = ""; email = ""; site = "" },
-                enabled = name.isNotBlank() && (email.isNotBlank() || site.isNotBlank()),
+                enabled = enabled && name.isNotBlank() && (email.isNotBlank() || site.isNotBlank()),
             ) { Text("Add") }
         }
     }
