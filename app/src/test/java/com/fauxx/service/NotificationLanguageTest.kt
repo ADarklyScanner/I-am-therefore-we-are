@@ -128,6 +128,7 @@ class NotificationLanguageTest {
         assertEquals("Reanudar protección", manager.getNotificationChannel(RESUME_CHANNEL_ID).name)
         assertEquals("Avisos fuera de las horas activas", manager.getNotificationChannel(QUIET_HOURS_CHANNEL_ID).name)
         assertEquals("Avisos de red de uso medido", manager.getNotificationChannel(METERED_WIFI_CHANNEL_ID).name)
+        assertEquals("Cuenta conmigo", manager.getNotificationChannel(PLEDGE_CHANNEL_ID).name)
     }
 
     @Test

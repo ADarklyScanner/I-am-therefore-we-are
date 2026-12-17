@@ -64,3 +64,5 @@
 -keep class com.fauxx.we.gpc.GpcCase { *; }
 -keep class com.fauxx.we.settlements.Settlement { *; }
 -keep class com.fauxx.we.settlements.SettlementList { *; }
+-keep class com.fauxx.we.pledge.PledgeStore { *; }
+-keep class com.fauxx.we.pledge.StoredCampaign { *; }

@@ -13,6 +13,9 @@ internal const val ENGINE_CHANNEL_ID = "fauxx_engine"
 /** The LAN sync foreground-service notification. */
 internal const val SYNC_CHANNEL_ID = "fauxx_sync"
 
+/** Pledge reminders: enough joined, start day, check-in. */
+internal const val PLEDGE_CHANNEL_ID = "iatwa_pledges"
+
 /**
  * Fauxx's notification channels, with their names and descriptions in the app's language.
  *
@@ -52,6 +55,10 @@ object NotificationChannels {
         Spec(
             METERED_WIFI_CHANNEL_ID, R.string.metered_wifi_channel_name, R.string.metered_wifi_channel_desc,
             NotificationManager.IMPORTANCE_LOW, showBadge = false
+        ),
+        Spec(
+            PLEDGE_CHANNEL_ID, R.string.pledge_channel_name, R.string.pledge_channel_desc,
+            NotificationManager.IMPORTANCE_DEFAULT, showBadge = true
         ),
     )
 

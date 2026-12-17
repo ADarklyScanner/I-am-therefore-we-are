@@ -1,8 +1,8 @@
 # Roadmap
 
-Planned features that are not built yet. The full plan is in the project's plan doc; this file tracks what is next for the code.
+How the bigger features work and what is still to come. The full plan is in the project's plan doc.
 
-## Count me in when enough join (planned, not built)
+## Count me in when enough join (built)
 
 Members pledge to a group action that starts only once a set number have joined, so nobody goes first alone. The idea comes from [Koordinator2000](https://github.com/koo5/koordinator2000).
 
@@ -31,7 +31,7 @@ Members pledge to a group action that starts only once a set number have joined,
 Anyone can make many keys, so an open count can be padded.
 
 - **One token per member:** a group organizer gives each member one blind-signed token per campaign. The organizer can check a token is real but can't tell whose it is. Fits groups that know each other.
-- **Vouching:** a pledge counts only when an existing member vouches for it.
+- **Vouching** (not built yet): a pledge counts only when an existing member vouches for it.
 - **Soft counts:** public campaigns show the count as an estimate and each person sets their own number to act at. Fits the public calendar.
 
 ### Actions and legal limits
@@ -55,9 +55,19 @@ Anyone can make many keys, so an open count can be padded.
 - No violence and no harm to people.
 - The app never holds anyone's money.
 
-### Rough build steps (when asked)
+### What's built
 
-1. Campaign and pledge models, a Nostr client (publish, subscribe, verify signatures) and per-campaign keys.
-2. Campaign templates for boycotts and bank switch day, with the legal notes above.
-3. Counting across relays, the Go screen and the start-day reminder.
-4. Fake-pledge handling: soft counts first, blind-signed tokens for groups.
+- `we/pledge/Schnorr.kt` and `NostrEvent.kt`: BIP-340 signing and Nostr events, checked against the official test vectors.
+- `Pledges.kt`: campaign templates with the legal notes above, the no-violence and no-addresses rule, counting, phases and codes.
+- `BlindToken.kt`: one-per-member tokens with RSA blind signatures.
+- `RelayClient.kt`: sends to and reads from every relay at once, with Orbot as an option.
+- `PledgeBook.kt`: what this phone keeps, and every action (start, join by code, Count me in, take back, I did it, tokens, count now).
+- `PledgeCheckWorker.kt`: the reminders.
+- On the We tab, under "Count me in when enough join".
+
+Each pledge counts at most once per key, and once per token when the campaign uses tokens. Take-backs only count from the key that made the pledge. Pledges made after the last day are left out.
+
+### Still to do
+
+- Vouching.
+- A check against live public relays. The tests use relays that run on the test machine, so the default relay list hasn't been tried from a phone yet. The campaign card shows how many relays took each pledge and how many answered each count.

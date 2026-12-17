@@ -20,6 +20,11 @@ import java.io.File
  * user chose, never a tracker or a search engine, so OkHttp's TLS fingerprint there is not the tell
  * this guard exists for. The library builds its requests itself, so no `okhttp3.Request` or
  * `.newCall(` appears in src/main and the check below needs no carve-out.
+ *
+ * Reviewed exception, I am therefore we are pledges: `we/pledge/RelayClient.kt` opens WebSockets
+ * to the Nostr relays a campaign lists, and nowhere else. It carries no synthetic or search
+ * traffic, so OkHttp's TLS fingerprint there is not the tell this guard exists for. That one file
+ * is skipped below.
  */
 class OkHttpOrphanGuardTest {
 
@@ -32,6 +37,7 @@ class OkHttpOrphanGuardTest {
         val offenders = mutableListOf<String>()
         srcDir.walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
+            .filterNot { it.invariantSeparatorsPath.endsWith(REVIEWED_RELAY_CLIENT) }
             .forEach { file ->
                 file.readLines().forEachIndexed { idx, raw ->
                     val line = raw.trim()
@@ -53,5 +59,9 @@ class OkHttpOrphanGuardTest {
                 "Offending lines:\n" + offenders.joinToString("\n"),
             offenders.isEmpty(),
         )
+    }
+
+    private companion object {
+        const val REVIEWED_RELAY_CLIENT = "com/fauxx/we/pledge/RelayClient.kt"
     }
 }

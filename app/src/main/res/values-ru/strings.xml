@@ -719,4 +719,29 @@
     <string name="we_meta_read">Из вашей выгрузки Facebook прочитано компаний: %d</string>
     <string name="we_meta_none">В этом файле нет активности вне Facebook. Выберите весь zip-архив выгрузки или JSON-файл об активности вне технологий Meta.</string>
     <string name="we_copied">Скопировано</string>
+
+    <!-- Count me in when enough join -->
+    <string name="pledge_channel_name">Я в деле</string>
+    <string name="pledge_channel_desc">Когда к кампании присоединилось достаточно людей, в день начала и напоминание после</string>
+    <string name="pledge_reached_title">Набралось достаточно</string>
+    <string name="pledge_reached_text">%1$s: присоединились %2$d. Начало %3$s.</string>
+    <string name="pledge_go_title">Сегодня тот самый день</string>
+    <string name="pledge_go_text">%1$s начинается сегодня.</string>
+    <string name="pledge_checkin_title">Вы это сделали?</string>
+    <string name="pledge_checkin_text">%1$s: нажмите I did it на вкладке We, чтобы счёт группы был настоящим.</string>
+    <string name="pledge_missed_title">Не набралось</string>
+    <string name="pledge_missed_text">%1$s: %2$d из %3$d. Никому не нужно действовать.</string>
+    <string name="pledge_sent">Приняли %1$d из %2$d реле</string>
+    <string name="pledge_sent_none">Ни одно реле не приняло. Передайте код вручную или попробуйте ещё раз.</string>
+    <string name="pledge_closed">Подсчёт по этой кампании закрыт</string>
+    <string name="pledge_needs_token">Сначала получите токен у организатора</string>
+    <string name="pledge_added">Добавлено кампаний: %1$d, обещаний: %2$d</string>
+    <string name="pledge_nothing_found">В этом тексте нет кодов</string>
+    <string name="pledge_token_saved">Токен сохранён. Теперь можно присоединиться.</string>
+    <string name="pledge_token_bad">Этот ответ не подходит к вашему запросу</string>
+    <string name="pledge_answers_copied">Скопировано ответов: %1$d</string>
+    <string name="pledge_none_to_sign">В этом тексте нет запросов для этой кампании</string>
+    <string name="pledge_counted">Учтено: %1$d. Ответили %2$d из %3$d реле.</string>
+    <string name="pledge_relays_saved">Сохранено реле: %1$d</string>
+    <string name="pledge_created">Кампания создана. Приняли %1$d из %2$d реле.</string>
 </resources>

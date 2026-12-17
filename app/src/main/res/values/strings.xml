@@ -691,4 +691,29 @@
     <string name="we_meta_read">Read %d companies from your Facebook download</string>
     <string name="we_meta_none">No off-Facebook activity found in that file. Pick the whole download zip, or the JSON file about activity off Meta technologies.</string>
     <string name="we_copied">Copied</string>
+
+    <!-- Count me in when enough join -->
+    <string name="pledge_channel_name">Count me in</string>
+    <string name="pledge_channel_desc">When enough people join a campaign, on its start day, and a check-in after</string>
+    <string name="pledge_reached_title">Enough joined</string>
+    <string name="pledge_reached_text">%1$s: %2$d joined. It starts %3$s.</string>
+    <string name="pledge_go_title">Today\'s the day</string>
+    <string name="pledge_go_text">%1$s starts today.</string>
+    <string name="pledge_checkin_title">Did you do it?</string>
+    <string name="pledge_checkin_text">%1$s: tap I did it on the We tab so the group\'s count is real.</string>
+    <string name="pledge_missed_title">Not enough joined</string>
+    <string name="pledge_missed_text">%1$s reached %2$d of %3$d. Nobody has to act.</string>
+    <string name="pledge_sent">%1$d of %2$d relays took it</string>
+    <string name="pledge_sent_none">No relay took it. Pass your pledge code by hand, or try again.</string>
+    <string name="pledge_closed">Counting for this campaign is closed</string>
+    <string name="pledge_needs_token">Get a token from the organizer first</string>
+    <string name="pledge_added">Added %1$d campaigns and %2$d pledges</string>
+    <string name="pledge_nothing_found">No codes found in that text</string>
+    <string name="pledge_token_saved">Token saved. You can count yourself in now.</string>
+    <string name="pledge_token_bad">That answer doesn\'t fit your request</string>
+    <string name="pledge_answers_copied">%1$d answers copied</string>
+    <string name="pledge_none_to_sign">No requests for this campaign in that text</string>
+    <string name="pledge_counted">Counted %1$d. %2$d of %3$d relays answered.</string>
+    <string name="pledge_relays_saved">%1$d relays saved</string>
+    <string name="pledge_created">Campaign started. %1$d of %2$d relays took it.</string>
 </resources>

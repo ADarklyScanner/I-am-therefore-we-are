@@ -696,4 +696,29 @@
     <string name="we_meta_read">Se leyeron %d empresas de tu descarga de Facebook</string>
     <string name="we_meta_none">No se encontró actividad fuera de Facebook en ese archivo. Elige el zip completo de la descarga o el archivo JSON sobre la actividad fuera de las tecnologías de Meta.</string>
     <string name="we_copied">Copiado</string>
+
+    <!-- Count me in when enough join -->
+    <string name="pledge_channel_name">Cuenta conmigo</string>
+    <string name="pledge_channel_desc">Cuando se une suficiente gente a una campaña, el día de inicio y un recordatorio después</string>
+    <string name="pledge_reached_title">Se unió suficiente gente</string>
+    <string name="pledge_reached_text">%1$s: se unieron %2$d. Empieza el %3$s.</string>
+    <string name="pledge_go_title">Hoy es el día</string>
+    <string name="pledge_go_text">%1$s empieza hoy.</string>
+    <string name="pledge_checkin_title">¿Lo hiciste?</string>
+    <string name="pledge_checkin_text">%1$s: toca I did it en la pestaña We para que el recuento del grupo sea real.</string>
+    <string name="pledge_missed_title">No se unió suficiente gente</string>
+    <string name="pledge_missed_text">%1$s llegó a %2$d de %3$d. Nadie tiene que actuar.</string>
+    <string name="pledge_sent">%1$d de %2$d relés lo aceptaron</string>
+    <string name="pledge_sent_none">Ningún relé lo aceptó. Pasa tu código a mano o inténtalo de nuevo.</string>
+    <string name="pledge_closed">El recuento de esta campaña está cerrado</string>
+    <string name="pledge_needs_token">Primero consigue un token del organizador</string>
+    <string name="pledge_added">Añadidas %1$d campañas y %2$d promesas</string>
+    <string name="pledge_nothing_found">No hay códigos en ese texto</string>
+    <string name="pledge_token_saved">Token guardado. Ya puedes sumarte.</string>
+    <string name="pledge_token_bad">Esa respuesta no corresponde a tu solicitud</string>
+    <string name="pledge_answers_copied">%1$d respuestas copiadas</string>
+    <string name="pledge_none_to_sign">No hay solicitudes para esta campaña en ese texto</string>
+    <string name="pledge_counted">Contadas %1$d. Respondieron %2$d de %3$d relés.</string>
+    <string name="pledge_relays_saved">%1$d relés guardados</string>
+    <string name="pledge_created">Campaña creada. %1$d de %2$d relés la aceptaron.</string>
 </resources>

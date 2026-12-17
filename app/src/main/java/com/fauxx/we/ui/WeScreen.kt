@@ -134,6 +134,9 @@ fun WeScreen(
             )
         }
 
+        item { SectionTitle("Count me in when enough join") }
+        item { com.fauxx.we.pledge.ui.PledgeSection() }
+
         item { SectionTitle("Does my noise look real?") }
         item { NoiseCheckCard(noise, viewModel::runNoiseCheck) }
 
