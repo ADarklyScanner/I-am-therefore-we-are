@@ -2,6 +2,10 @@
 
 How the bigger features work and what is still to come. The full plan is in the project's plan doc.
 
+## Social layer on Nostr (plan only)
+
+A plan to make the app a front door to Nostr: a feed of campaigns, open and closed groups (NIP-29), Go days on a calendar, a directory of co-op alternatives, and bridges so people on other Nostr apps and Mastodon can see and join. Separate keys for a public name, each group and each campaign keep people from being linked. Nothing here is built yet; the full plan is in the project's social layer plan doc.
+
 ## Count me in when enough join (built)
 
 Members pledge to a group action that starts only once a set number have joined, so nobody goes first alone. The idea comes from [Koordinator2000](https://github.com/koo5/koordinator2000).
