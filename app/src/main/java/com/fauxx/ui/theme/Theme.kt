@@ -1,6 +1,7 @@
 package com.fauxx.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -10,51 +11,115 @@ import androidx.compose.ui.graphics.Color
 /** User-selectable theme preference. */
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-/** Hacker-aesthetic dark theme: deep blacks, green/cyan accents. */
-private val FauxxDarkColors = darkColorScheme(
-    primary = Color(0xFF00FF88),         // Neon green
-    onPrimary = Color(0xFF000000),
-    primaryContainer = Color(0xFF003820),
-    onPrimaryContainer = Color(0xFF00FF88),
-    secondary = Color(0xFF00E5FF),        // Cyan
-    onSecondary = Color(0xFF000000),
-    secondaryContainer = Color(0xFF003040),
-    onSecondaryContainer = Color(0xFF00E5FF),
-    tertiary = Color(0xFFFF6B35),         // Warning orange
-    background = Color(0xFF0A0A0A),
-    onBackground = Color(0xFFE0E0E0),
-    surface = Color(0xFF111111),
-    onSurface = Color(0xFFE0E0E0),
-    surfaceVariant = Color(0xFF1C1C1C),
-    onSurfaceVariant = Color(0xFFB0B0B0),
-    error = Color(0xFFFF4444),
-    onError = Color(0xFF000000),
-    outline = Color(0xFF333333),
-    outlineVariant = Color(0xFF222222)
-)
+/**
+ * The Crowd Favorites palette. Deep Teal, Ultramarine and Crimson are too dark to read as
+ * text on Abyssal Teal, so the dark scheme fills buttons and cards with them (Ivory on top)
+ * and uses lighter tints of the same hues where a color has to be read on the background.
+ */
+internal object CrowdFavorites {
+    val AbyssalTeal = Color(0xFF0A3B3F)
+    val DeepTeal = Color(0xFF0B6E6E)
+    val Ultramarine = Color(0xFF3548C8)
+    val Crimson = Color(0xFFDC143C)
+    val Gold = Color(0xFFFFD700)
+    val Ivory = Color(0xFFFFFFF0)
 
-/** Light counterpart: same brand accents, darkened so they remain readable on white. */
-private val FauxxLightColors = lightColorScheme(
-    primary = Color(0xFF007A3D),          // Darkened green for white-bg contrast
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFB8F0CF),
-    onPrimaryContainer = Color(0xFF002612),
-    secondary = Color(0xFF006B7A),        // Darkened cyan
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFB8E8F0),
-    onSecondaryContainer = Color(0xFF001F26),
-    tertiary = Color(0xFFC2410C),         // Deeper warning orange
-    background = Color(0xFFFAFAFA),
-    onBackground = Color(0xFF1A1A1A),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1A1A1A),
-    surfaceVariant = Color(0xFFEFEFEF),
-    onSurfaceVariant = Color(0xFF4A4A4A),
-    error = Color(0xFFB3261E),
-    onError = Color(0xFFFFFFFF),
-    outline = Color(0xFFBDBDBD),
-    outlineVariant = Color(0xFFE0E0E0)
-)
+    // Tints and shades of the same hues, for text and outlines.
+    val TealLight = Color(0xFF5FD3CF)
+    val UltramarineLight = Color(0xFFBCC4F8)
+    val CrimsonLight = Color(0xFFFFAAB7)
+    val CrimsonDark = Color(0xFFB00E2E)
+    val TealSurface = Color(0xFF0F474B)
+    val TealSurfaceVariant = Color(0xFF16575C)
+    val IvoryMuted = Color(0xFFCFE5E0)
+    val TealOutline = Color(0xFF6E9A98)
+    val TealOutlineVariant = Color(0xFF285F63)
+    val TealTint = Color(0xFFBDE7E3)
+    val UltramarineTint = Color(0xFFDADFFA)
+    val UltramarineInk = Color(0xFF1A2670)
+    val CrimsonTint = Color(0xFFFFD9DE)
+    val CrimsonInk = Color(0xFF5C0618)
+    val IvorySurfaceVariant = Color(0xFFE4EEE9)
+    val TealInkMuted = Color(0xFF2E5A5C)
+    val IvoryOutline = Color(0xFF6E8E8C)
+    val IvoryOutlineVariant = Color(0xFFC9D8D3)
+}
+
+internal val IatwaDarkColors: ColorScheme = with(CrowdFavorites) {
+    darkColorScheme(
+        primary = TealLight,
+        onPrimary = AbyssalTeal,
+        primaryContainer = DeepTeal,
+        onPrimaryContainer = Ivory,
+        secondary = UltramarineLight,
+        onSecondary = AbyssalTeal,
+        secondaryContainer = Ultramarine,
+        onSecondaryContainer = Ivory,
+        tertiary = Gold,
+        onTertiary = AbyssalTeal,
+        tertiaryContainer = Crimson,
+        onTertiaryContainer = Ivory,
+        background = AbyssalTeal,
+        onBackground = Ivory,
+        surface = TealSurface,
+        onSurface = Ivory,
+        surfaceVariant = TealSurfaceVariant,
+        onSurfaceVariant = IvoryMuted,
+        surfaceContainerLowest = AbyssalTeal,
+        surfaceContainerLow = TealSurface,
+        surfaceContainer = TealSurface,
+        surfaceContainerHigh = TealSurfaceVariant,
+        surfaceContainerHighest = TealSurfaceVariant,
+        inverseSurface = Ivory,
+        inverseOnSurface = AbyssalTeal,
+        inversePrimary = DeepTeal,
+        error = CrimsonLight,
+        onError = AbyssalTeal,
+        errorContainer = Crimson,
+        onErrorContainer = Ivory,
+        outline = TealOutline,
+        outlineVariant = TealOutlineVariant,
+        scrim = Color.Black
+    )
+}
+
+internal val IatwaLightColors: ColorScheme = with(CrowdFavorites) {
+    lightColorScheme(
+        primary = DeepTeal,
+        onPrimary = Ivory,
+        primaryContainer = TealTint,
+        onPrimaryContainer = AbyssalTeal,
+        secondary = Ultramarine,
+        onSecondary = Ivory,
+        secondaryContainer = UltramarineTint,
+        onSecondaryContainer = UltramarineInk,
+        tertiary = CrimsonDark,
+        onTertiary = Ivory,
+        tertiaryContainer = Gold,
+        onTertiaryContainer = AbyssalTeal,
+        background = Ivory,
+        onBackground = AbyssalTeal,
+        surface = Ivory,
+        onSurface = AbyssalTeal,
+        surfaceVariant = IvorySurfaceVariant,
+        onSurfaceVariant = TealInkMuted,
+        surfaceContainerLowest = Ivory,
+        surfaceContainerLow = Ivory,
+        surfaceContainer = IvorySurfaceVariant,
+        surfaceContainerHigh = IvorySurfaceVariant,
+        surfaceContainerHighest = IvorySurfaceVariant,
+        inverseSurface = AbyssalTeal,
+        inverseOnSurface = Ivory,
+        inversePrimary = TealLight,
+        error = CrimsonDark,
+        onError = Ivory,
+        errorContainer = CrimsonTint,
+        onErrorContainer = CrimsonInk,
+        outline = IvoryOutline,
+        outlineVariant = IvoryOutlineVariant,
+        scrim = Color.Black
+    )
+}
 
 @Composable
 fun FauxxTheme(
@@ -67,7 +132,7 @@ fun FauxxTheme(
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
     MaterialTheme(
-        colorScheme = if (useDark) FauxxDarkColors else FauxxLightColors,
+        colorScheme = if (useDark) IatwaDarkColors else IatwaLightColors,
         content = content
     )
 }

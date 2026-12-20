@@ -9,6 +9,13 @@ Kotlin package (`com.fauxx`) is unchanged so upstream fixes merge cleanly.
 - Fauxx's README is kept at `docs/FAUXX-README.md`.
 - Release, labeling and link-check workflows removed; `ci.yml` builds a debug APK.
 
+## Look
+- Crowd Favorites colors in `ui/theme/Theme.kt`: Abyssal Teal background, Deep Teal and
+  Ultramarine fills, Crimson and Gold accents, Ivory text. Light mode flips to an Ivory
+  background with teal text. Dark mode uses lighter tints of teal, ultramarine and crimson
+  wherever those colors are read as text, and `ThemeContrastTest` keeps every text pairing
+  at 4.5:1 or better.
+
 ## Added (package `com.fauxx.we`)
 - **We tab** with these parts:
   - **Group mode.** Members who type the same group phrase push the same weekly themes,

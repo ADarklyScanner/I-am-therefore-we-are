@@ -31,6 +31,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -439,6 +440,12 @@ private fun ProtectionCard(
     val resumeTime = pendingResume?.resumeAtMs?.takeIf { resigned }?.let {
         android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(it))
     }
+    // Text on the card follows its fill, so it stays readable in every state.
+    val cardText = when {
+        isPaused -> MaterialTheme.colorScheme.onTertiaryContainer
+        enabled -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
 
     Card(
         colors = CardDefaults.cardColors(
@@ -464,11 +471,7 @@ private fun ProtectionCard(
                         },
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
-                        color = when {
-                            isPaused -> MaterialTheme.colorScheme.tertiary
-                            enabled -> MaterialTheme.colorScheme.primary
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                        }
+                        color = cardText
                     )
                     Text(
                         text = when {
@@ -481,7 +484,7 @@ private fun ProtectionCard(
                             else -> stringResource(R.string.dashboard_engine_state_paused_until, resumeTime)
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = cardText
                     )
                     // Why the pace changed (issue #316). Only while running at a rate: during any
                     // pause the boost does nothing, and the line above names the pause.
@@ -494,7 +497,7 @@ private fun ProtectionCard(
                                 stringResource(chargingBoost.displayNameRes())
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = cardText
                         )
                     }
                 }
@@ -510,7 +513,7 @@ private fun ProtectionCard(
                 Text(
                     text = stringResource(R.string.dashboard_metered_wifi_explainer),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = cardText
                 )
             }
             // The network is up but Android is blocking Fauxx's use of it (#335). Mobile data
@@ -520,7 +523,7 @@ private fun ProtectionCard(
                 Text(
                     text = stringResource(R.string.dashboard_network_blocked_explainer),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = cardText
                 )
             }
             // The same one-tap opt-in resolves both pauses: each is "this network has no
@@ -533,7 +536,8 @@ private fun ProtectionCard(
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(
                     onClick = onUseMobileData,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = cardText)
                 ) {
                     Text(stringResource(R.string.dashboard_action_use_mobile_data))
                 }
@@ -600,8 +604,8 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
 private const val MAX_CHART_SLICES = 8
 
 private val chartColors = listOf(
-    Color(0xFF00FF88), Color(0xFF00E5FF), Color(0xFFFF6B35),
-    Color(0xFFAA00FF), Color(0xFFFFD700), Color(0xFFFF69B4),
+    Color(0xFFFFD700), Color(0xFF5FD3CF), Color(0xFFBCC4F8),
+    Color(0xFFFFAAB7), Color(0xFFFF6B35), Color(0xFFAA00FF),
     Color(0xFF7CFC00), Color(0xFF00BFFF), Color(0xFF808080)
 )
 
