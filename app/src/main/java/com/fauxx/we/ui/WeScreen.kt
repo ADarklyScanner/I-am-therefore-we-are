@@ -66,6 +66,13 @@ import com.fauxx.we.letters.PrivacyLaw
 import com.fauxx.we.links.LinkCleaner
 import com.fauxx.we.setup.SetupSection
 import com.fauxx.we.shadow.ShadowFiles
+import com.fauxx.we.fcra.FcraLetter
+import com.fauxx.we.fcra.LetterKind
+import com.fauxx.we.fcra.ui.CompanyMailBlock
+import com.fauxx.we.fcra.ui.FcraDetailsCard
+import com.fauxx.we.fcra.ui.FcraLetterDialog
+import com.fauxx.we.fcra.ui.FcraLettersCard
+import com.fauxx.we.fcra.ui.FcraViewModel
 import com.fauxx.R
 import com.fauxx.we.cart.SameCart
 import com.fauxx.we.meta.OffMetaActivity
@@ -87,7 +94,15 @@ import java.util.Date
 fun WeScreen(
     onOpenTargeting: () -> Unit,
     viewModel: WeViewModel = hiltViewModel(),
+    fcra: FcraViewModel = hiltViewModel(),
 ) {
+    /** The letter being written: company id, kind, and the saved letter when reopening one. */
+    var writing by remember { mutableStateOf<Triple<String, LetterKind, FcraLetter?>?>(null) }
+    writing?.let { (id, kind, existing) ->
+        fcra.companies[id]?.let { company ->
+            FcraLetterDialog(company, kind, existing, fcra, onDismiss = { writing = null })
+        }
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
 
     val group by viewModel.groupState.collectAsState()
@@ -180,6 +195,11 @@ fun WeScreen(
 
         item { SectionTitle("Files kept on you") }
         item { ShadowIntro(viewModel.shadowList.sourceName, viewModel.shadowList.source, viewModel.shadowList.asOf, shadow, now) }
+        item { FcraDetailsCard(fcra) }
+        item {
+            FcraLettersCard(fcra, onOpen = { writing = Triple(it.companyId, it.kind, it) },
+                onMailedRequest = { viewModel.markAsked(it, true) })
+        }
         for ((category, rows) in shadow.groupBy { it.company.category }) {
             item(key = "shadow-$category") {
                 ShadowCategoryHeader(category, rows, now, expanded = category in openShadow) {
@@ -188,7 +208,7 @@ fun WeScreen(
             }
             if (category in openShadow) {
                 items(rows, key = { "shadow-" + it.company.id }) { row ->
-                    ShadowCard(row, now) { viewModel.markAsked(row.company.id, it) }
+                    ShadowCard(row, now, onWrite = { writing = Triple(row.company.id, it, null) }) { viewModel.markAsked(row.company.id, it) }
                 }
             }
         }
@@ -410,7 +430,7 @@ private fun ShadowIntro(sourceName: String, source: String, asOf: String, rows: 
     val due = rows.count { it.askedAt != null && ShadowFiles.isDue(it.askedAt, now) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Besides your credit report, these US companies keep files on renters, workers, bank customers, drivers and more. You can get each file free once a year, and some take a freeze or an opt-out.",
+            Text("Besides your credit report, these US companies keep files on renters, workers, bank customers, drivers and more. You can get each file free once a year or after one is used to turn you down, dispute what's wrong in it, and some take a freeze or an opt-out.",
                 style = MaterialTheme.typography.bodySmall)
             Text("Asked $asked of ${rows.size}" + if (due > 0) ". $due can be asked again." else "",
                 fontWeight = FontWeight.SemiBold)
@@ -434,7 +454,7 @@ private fun ShadowCategoryHeader(category: String, rows: List<ShadowRow>, now: L
 }
 
 @Composable
-private fun ShadowCard(row: ShadowRow, now: Long, onAsked: (Boolean) -> Unit) {
+private fun ShadowCard(row: ShadowRow, now: Long, onWrite: (LetterKind) -> Unit, onAsked: (Boolean) -> Unit) {
     val context = LocalContext.current
     val c = row.company
     val asked = row.askedAt
@@ -454,6 +474,7 @@ private fun ShadowCard(row: ShadowRow, now: Long, onAsked: (Boolean) -> Unit) {
                     else -> Text("Asked ${fmtDate(asked)}. Free again from ${fmtDate(ShadowFiles.dueAt(asked))}.",
                         style = MaterialTheme.typography.labelSmall)
                 }
+                CompanyMailBlock(c, onWrite)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = { context.open(c.website) }) { Text("Website") }
                     c.dialNumber?.let { n ->
