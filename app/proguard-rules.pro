@@ -59,6 +59,13 @@
 -keep class com.fauxx.we.letters.PrivacyLaw { *; }
 -keep class com.fauxx.we.shadow.ReportingCompany { *; }
 -keep class com.fauxx.we.shadow.ReportingList { *; }
+-keep class com.fauxx.we.shadow.MailInfo { *; }
+-keep class com.fauxx.we.fcra.FcraMember { *; }
+-keep class com.fauxx.we.fcra.FcraLetter { *; }
+-keep class com.fauxx.we.fcra.DisputeItem { *; }
+-keep enum com.fauxx.we.fcra.FreeReason { *; }
+-keep enum com.fauxx.we.fcra.Problem { *; }
+-keep enum com.fauxx.we.fcra.LetterKind { *; }
 -keep enum com.fauxx.we.letters.PrivacyRight { *; }
 -keep class com.fauxx.we.meta.OffMetaActivity$Sender { *; }
 -keep class com.fauxx.we.gpc.GpcCase { *; }

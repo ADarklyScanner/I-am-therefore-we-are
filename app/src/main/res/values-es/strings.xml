@@ -721,4 +721,5 @@
     <string name="pledge_counted">Contadas %1$d. Respondieron %2$d de %3$d relés.</string>
     <string name="pledge_relays_saved">%1$d relés guardados</string>
     <string name="pledge_created">Campaña creada. %1$d de %2$d relés la aceptaron.</string>
+    <string name="we_print_failed">Este teléfono no pudo abrir la impresión</string>
 </resources>

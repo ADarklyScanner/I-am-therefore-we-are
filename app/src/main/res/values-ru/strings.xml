@@ -744,4 +744,5 @@
     <string name="pledge_counted">Учтено: %1$d. Ответили %2$d из %3$d реле.</string>
     <string name="pledge_relays_saved">Сохранено реле: %1$d</string>
     <string name="pledge_created">Кампания создана. Приняли %1$d из %2$d реле.</string>
+    <string name="we_print_failed">Этот телефон не смог открыть печать</string>
 </resources>

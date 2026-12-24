@@ -53,6 +53,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.fauxx.R
 import com.fauxx.we.fcra.DisputeItem
 import com.fauxx.we.fcra.DisputeStatus
 import com.fauxx.we.fcra.FcraLetter
@@ -74,7 +75,7 @@ private fun Context.openUrl(url: String) {
 private fun copyText(context: Context, label: String, text: String) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     cm.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(R.string.we_copied), Toast.LENGTH_SHORT).show()
 }
 
 /** Keeps the page alive until the print system has it. */
@@ -93,7 +94,7 @@ fun printLetter(context: Context, jobName: String, text: String) {
             val pm = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
             val attrs = PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.NA_LETTER).build()
             runCatching { pm.print(jobName, view.createPrintDocumentAdapter(jobName), attrs) }
-                .onFailure { Toast.makeText(context, "This phone couldn't open printing", Toast.LENGTH_LONG).show() }
+                .onFailure { Toast.makeText(context, context.getString(R.string.we_print_failed), Toast.LENGTH_LONG).show() }
             printingPage = null
         }
     }

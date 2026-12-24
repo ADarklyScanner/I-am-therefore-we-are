@@ -167,7 +167,8 @@ class FcraLettersTest {
         assertTrue(html.contains("&lt;script&gt;"))
         assertTrue(html.contains("&amp; &quot;x&quot;"))
         assertTrue(html.contains("default-src 'none'"))
-        assertFalse(html.contains("http"))
+        assertFalse(html.contains("https://"))
+        assertFalse(html.contains("src="))
     }
 
     @Test

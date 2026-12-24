@@ -716,4 +716,5 @@
     <string name="pledge_counted">Counted %1$d. %2$d of %3$d relays answered.</string>
     <string name="pledge_relays_saved">%1$d relays saved</string>
     <string name="pledge_created">Campaign started. %1$d of %2$d relays took it.</string>
+    <string name="we_print_failed">This phone couldn\'t open printing</string>
 </resources>
